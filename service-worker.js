@@ -1,4 +1,4 @@
-const CACHE_NAME = 'madina-shell-v52-ios-icon';
+const CACHE_NAME = 'madina-shell-v53-foreign-login';
 const APP_SHELL = [
   './', './index.html', './style.css', './app.js', './stories-content.js',
   './features.js', './school.js', './auth.js', './manifest.webmanifest',
