@@ -162,12 +162,12 @@ async function refreshInstalledApp(button,status){
  try{
   if(!('serviceWorker' in navigator))throw new Error('service_worker_unavailable');
   let registration=await navigator.serviceWorker.getRegistration('./');
-  if(!registration)registration=await navigator.serviceWorker.register('./service-worker.js?v=20261209-public-enrollment-v1',{scope:'./',updateViaCache:'none'});
+  if(!registration)registration=await navigator.serviceWorker.register('./service-worker.js?v=20261209-update-dialog-v1',{scope:'./',updateViaCache:'none'});
   await registration.update();
   if(registration.waiting&&navigator.serviceWorker.controller){
-   status.textContent='Nouvelle version prête. Redémarrage de l’application…';
-   registration.waiting.postMessage({type:'SKIP_WAITING'});
-   button.textContent='✓ Installation de la mise à jour…';
+   status.textContent='Une nouvelle version est prête. Utilise la fenêtre de mise à jour ou recharge la page pour l’installer.';
+   button.textContent='✓ Mise à jour disponible';
+   button.disabled=false;
    return;
   }
   status.textContent='Vérification terminée. Tu disposes déjà de la dernière version disponible.';
