@@ -13,57 +13,74 @@
   <link rel="manifest" href="manifest.webmanifest?v=20261209-icon-v2">
   <meta name="description" content="Espace numérique de la Madrassah Al Madina.">
   <title>Madrassah Al Madina</title>
-  <link rel="stylesheet" href="style.css?v=20261204-class1-french-pronunciation">
+  <link rel="stylesheet" href="style.css?v=20261209-update-dialog-v1">
   <script>document.documentElement.dataset.auth="loading"</script>
   <style>html:not([data-auth="app"]) .app-shell{display:none!important}</style>
+  <style>
+  .madina-update-overlay{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:rgba(15,35,29,.48);backdrop-filter:blur(5px)}
+  .madina-update-dialog{position:relative;width:min(100%,520px);padding:34px 30px 28px;border:1px solid #e2eae5;border-radius:26px;background:#fff;color:#1d302a;box-shadow:0 24px 70px rgba(13,45,34,.24);text-align:center}
+  .madina-update-close{position:absolute;top:14px;right:17px;border:0;background:transparent;color:#103f34;font-size:30px;line-height:1;cursor:pointer}
+  .madina-update-logo{width:112px;height:112px;margin:2px auto 22px;border-radius:50%;display:grid;place-items:center;background:#103f34;border:5px solid #edf4ef;box-shadow:0 0 0 2px #d8b45d}
+  .madina-update-logo img{width:76px;height:76px;object-fit:contain}
+  .madina-update-dialog h2{margin:0 0 16px;color:#103f34;font:700 clamp(25px,5vw,34px 'Playfair Display',Georgia,serif)}
+  .madina-update-dialog p{margin:0 auto 24px;max-width:420px;font-size:17px;line-height:1.65;color:#1d302a}
+  .madina-update-divider{height:1px;background:#e2eae5;margin:0 0 22px}
+  .madina-update-actions{display:grid;gap:12px}
+  .madina-update-actions button{min-height:58px;border-radius:17px;padding:12px 18px;font:700 17px 'DM Sans',Arial,sans-serif;cursor:pointer}
+  .madina-update-now{border:1px solid #103f34;background:#103f34;color:#fff}
+  .madina-update-later{border:1.5px solid #103f34;background:#fff;color:#103f34}
+  @media(max-width:480px){.madina-update-dialog{padding:30px 20px 22px}.madina-update-logo{width:94px;height:94px}.madina-update-logo img{width:64px;height:64px}.madina-update-dialog p{font-size:15px}}
+  </style>
   <script>
-  // Enregistrement précoce : la vérification ne dépend pas du chargement d'app.js.
   (() => {
     if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
-    let hadController = Boolean(navigator.serviceWorker.controller);
-    let reloadDone = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!hadController || reloadDone) { hadController = true; return; }
-      reloadDone = true;
-      location.reload();
-    });
     let registrationPromise;
+    let reloadDone = false;
+    const promptUpdate = registration => {
+      if (!registration?.waiting || !navigator.serviceWorker.controller) return;
+      if (sessionStorage.getItem('madina-update-later') === '1') return;
+      if (document.getElementById('madina-update-overlay')) return;
+      const overlay = document.createElement('div');
+      overlay.className = 'madina-update-overlay';
+      overlay.id = 'madina-update-overlay';
+      overlay.innerHTML = '<section class="madina-update-dialog" role="dialog" aria-modal="true" aria-labelledby="madina-update-title"><button class="madina-update-close" type="button" aria-label="Plus tard">×</button><div class="madina-update-logo"><img src="./icon.svg?v=20261209-icon-v2" alt="Logo Madrassah Al Madina"></div><h2 id="madina-update-title">Mise à jour disponible !</h2><p>Une nouvelle version de l’application est disponible. Veuillez mettre à jour maintenant pour profiter des dernières améliorations et corrections.</p><div class="madina-update-divider"></div><div class="madina-update-actions"><button type="button" class="madina-update-now">Mettre à jour maintenant</button><button type="button" class="madina-update-later">Plus tard</button></div></section>';
+      document.body.appendChild(overlay);
+      const later = () => { sessionStorage.setItem('madina-update-later','1'); overlay.remove(); };
+      overlay.querySelector('.madina-update-close').addEventListener('click',later);
+      overlay.querySelector('.madina-update-later').addEventListener('click',later);
+      overlay.querySelector('.madina-update-now').addEventListener('click',() => {
+        const button=overlay.querySelector('.madina-update-now');
+        button.disabled=true;button.textContent='Mise à jour en cours…';
+        registration.waiting.postMessage({type:'SKIP_WAITING'});
+      });
+    };
+    navigator.serviceWorker.addEventListener('controllerchange',() => {
+      if(reloadDone)return;reloadDone=true;location.reload();
+    });
     const checkUpdate = async () => {
       try {
-        if (!registrationPromise) {
-          registrationPromise = navigator.serviceWorker.register('./service-worker.js?v=20261209-public-enrollment-v1', {
-            scope: './',
-            updateViaCache: 'none'
-          });
-        }
-        const registration = await registrationPromise;
-        const activateWaiting = () => {
-          if (registration.waiting && navigator.serviceWorker.controller) {
-            registration.waiting.postMessage({ type: 'SKIP_WAITING' });
-          }
-        };
-        registration.addEventListener('updatefound', () => {
-          const installing = registration.installing;
-          if (!installing) return;
-          installing.addEventListener('statechange', () => {
-            if (installing.state === 'installed') activateWaiting();
+        if(!registrationPromise) registrationPromise=navigator.serviceWorker.register('./service-worker.js?v=20261209-update-dialog-v1',{scope:'./',updateViaCache:'none'});
+        const registration=await registrationPromise;
+        if(registration.waiting) promptUpdate(registration);
+        registration.addEventListener('updatefound',() => {
+          const installing=registration.installing;
+          if(!installing)return;
+          installing.addEventListener('statechange',() => {
+            if(installing.state==='installed'){
+              if(navigator.serviceWorker.controller) promptUpdate(registration);
+              else if(registration.waiting) registration.waiting.postMessage({type:'SKIP_WAITING'});
+            }
           });
         });
         await registration.update();
-        activateWaiting();
-      } catch (error) {
-        console.warn('[Madrassah] Mise à jour automatique :', error);
-      }
+        if(registration.waiting) promptUpdate(registration);
+      } catch(error) { console.warn('[Madrassah] Vérification de mise à jour :',error); }
     };
-    window.addEventListener('load', checkUpdate, { once: true });
-    window.addEventListener('pageshow', checkUpdate);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') checkUpdate();
-    });
-    window.addEventListener('online', checkUpdate);
-    window.setInterval(() => {
-      if (document.visibilityState === 'visible') checkUpdate();
-    }, 15 * 60 * 1000);
+    window.addEventListener('load',checkUpdate,{once:true});
+    window.addEventListener('pageshow',checkUpdate);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){sessionStorage.removeItem('madina-update-later');checkUpdate();}});
+    window.addEventListener('online',checkUpdate);
+    window.setInterval(()=>{if(document.visibilityState==='visible')checkUpdate();},15*60*1000);
   })();
   </script>
 </head>
@@ -118,6 +135,6 @@
   <script src="features.js?v=20261129-account-rosters-v1"></script>
   <script src="school.js?v=20261204-messaging-documents-v3"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="auth.js?v=20261209-public-enrollment-v1"></script>
+  <script src="auth.js?v=20261209-update-dialog-v1"></script>
 </body>
 </html>
