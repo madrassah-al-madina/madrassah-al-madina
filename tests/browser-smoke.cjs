@@ -26,7 +26,7 @@ if (!authSource.includes('function tryOfflineBoot()') || !authSource.includes('i
 if (!authSource.includes("storage.getItem(AUTH_STORAGE_KEY)") || !authSource.includes("restoreOfflineProfile(user)")) throw new Error('Offline startup does not validate and restore the locally cached account profile');
 if (!authSource.includes("addEventListener('online', () => window.location.reload()")) throw new Error('Offline session must recover automatically after the device reconnects');
 const swRegistrationUrls = [...htmlSource.matchAll(/service-worker\.js\?v=([^'"]+)/g), ...appSource.matchAll(/service-worker\.js\?v=([^'"]+)/g)].map(match => match[1]);
-if (new Set(swRegistrationUrls).size !== 1 || swRegistrationUrls[0] !== '20261209-foreign-login-v1') throw new Error('App and page must register the exact same service worker version URL');
+if (new Set(swRegistrationUrls).size !== 1 || swRegistrationUrls[0] !== '20261209-public-enrollment-v1') throw new Error('App and page must register the exact same service worker version URL');
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -90,7 +90,11 @@ const server = http.createServer((req, res) => {
     status: 200, contentType: 'application/json',
     body: JSON.stringify({ code: 200, data: { timings: { Fajr:'04:30', Dhuhr:'12:00', Asr:'15:15', Maghrib:'18:20', Isha:'19:30', Sunrise:'05:45', SolarNoon:'12:00', Sunset:'18:20' } } })
   }));
-  const requestedAudioAyahs = [];
+  const enrollmentSource = fs.readFileSync(path.join(root, 'inscription.html'), 'utf8');
+if (!enrollmentSource.includes('id="enrollment-form"') || !enrollmentSource.includes('Enregistrer le dossier') || !enrollmentSource.includes('Imprimer / Enregistrer en PDF')) throw new Error('Public enrollment page is missing its form, save or print action');
+if (!authSource.includes('./inscription.html')) throw new Error('Login screen must link to the public enrollment page');
+if (!serviceWorkerSource.includes("'./inscription.html'")) throw new Error('Public enrollment page must be included in the offline app shell');
+const requestedAudioAyahs = [];
   await page.route('https://api.alquran.cloud/**', route => {
     const url = new URL(route.request().url());
     const parts = url.pathname.split('/').filter(Boolean);
@@ -117,7 +121,31 @@ const server = http.createServer((req, res) => {
     return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({code:200,data})});
   });
 
+  await page.route('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', route => route.fulfill({
+    status:200,contentType:'text/javascript',body:"window.QRCode=function(el){el.dataset.qr='ready'};window.QRCode.CorrectLevel={M:0};"
+  }));
+
   try {
+    await page.goto('http://127.0.0.1:4173/inscription.html', { waitUntil: 'domcontentloaded' });
+    await page.locator('#enrollment-form').waitFor();
+    await page.locator('#parent-name').fill('Famille Test');
+    await page.locator('#parent-relation').selectOption({label:'Parent'});
+    await page.locator('#parent-phone').fill('0692000000');
+    await page.locator('#parent-address').fill('Saint-Denis, La Réunion');
+    await page.locator('[name="child_name"]').fill('Enfant Test');
+    await page.locator('[name="child_birth"]').fill('2017-05-12');
+    await page.locator('[name="child_class"]').selectOption({label:'Classe 1'});
+    await page.locator('#accuracy').check();
+    await page.locator('#qr-download').waitFor({state:'visible'});
+    if (await page.locator('#qrcode').getAttribute('data-qr') !== 'ready') throw new Error('Public QR code was not rendered');
+    const enrollmentDownload = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('#save').click()
+    ]);
+    if (enrollmentDownload[0].suggestedFilename() !== 'dossier-inscription-madrassah-al-madina.html') throw new Error('Enrollment dossier download has an unexpected filename');
+    if (!(await page.locator('#status').textContent()).includes('Dossier enregistré')) throw new Error('Enrollment dossier save confirmation is missing');
+    console.log('PASS: public enrollment page opens without login, renders the shared QR, validates the form and downloads a completed dossier.');
+
     await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => {
       window.lastClass1Utterance = null;
