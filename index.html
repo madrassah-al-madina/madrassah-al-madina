@@ -6,11 +6,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Al Madina">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261209-icon-v2">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon.svg?v=20261209-icon-v2">
-  <link rel="icon" type="image/svg+xml" href="icon.svg?v=20261209-icon-v2">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261209-icon-v3">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon.svg?v=20261209-icon-v3">
+  <link rel="icon" type="image/svg+xml" href="icon.svg?v=20261209-icon-v3">
       <meta name="theme-color" content="#103f34">
-  <link rel="manifest" href="manifest.webmanifest?v=20261209-icon-v2">
+  <link rel="manifest" href="manifest.webmanifest?v=20261209-icon-v3">
   <meta name="description" content="Espace numérique de la Madrassah Al Madina.">
   <title>Madrassah Al Madina</title>
   <link rel="stylesheet" href="style.css?v=20261209-update-dialog-v1">
@@ -43,7 +43,7 @@
       const overlay = document.createElement('div');
       overlay.className = 'madina-update-overlay';
       overlay.id = 'madina-update-overlay';
-      overlay.innerHTML = '<section class="madina-update-dialog" role="dialog" aria-modal="true" aria-labelledby="madina-update-title"><button class="madina-update-close" type="button" aria-label="Plus tard">×</button><div class="madina-update-logo"><img src="./icon.svg?v=20261209-icon-v2" alt="Logo Madrassah Al Madina"></div><h2 id="madina-update-title">Mise à jour disponible !</h2><p>Une nouvelle version de l’application est disponible. Veuillez mettre à jour maintenant pour profiter des dernières améliorations et corrections.</p><div class="madina-update-divider"></div><div class="madina-update-actions"><button type="button" class="madina-update-now">Mettre à jour maintenant</button><button type="button" class="madina-update-later">Plus tard</button></div></section>';
+      overlay.innerHTML = '<section class="madina-update-dialog" role="dialog" aria-modal="true" aria-labelledby="madina-update-title"><button class="madina-update-close" type="button" aria-label="Plus tard">×</button><div class="madina-update-logo"><img src="./icon.svg?v=20261209-icon-v3" alt="Logo Madrassah Al Madina"></div><h2 id="madina-update-title">Mise à jour disponible !</h2><p>Une nouvelle version de l’application est disponible. Veuillez mettre à jour maintenant pour profiter des dernières améliorations et corrections.</p><div class="madina-update-divider"></div><div class="madina-update-actions"><button type="button" class="madina-update-now">Mettre à jour maintenant</button><button type="button" class="madina-update-later">Plus tard</button></div></section>';
       document.body.appendChild(overlay);
       const later = () => { sessionStorage.setItem('madina-update-later','1'); overlay.remove(); };
       overlay.querySelector('.madina-update-close').addEventListener('click',later);
@@ -112,7 +112,7 @@
       shown=true;
       const overlay=document.createElement('div');
       overlay.className='madina-update-overlay';overlay.id='madina-permission-overlay';
-      overlay.innerHTML='<section class="madina-update-dialog" role="dialog" aria-modal="true" aria-labelledby="madina-permission-title"><button class="madina-update-close" type="button" aria-label="Plus tard">×</button><div class="madina-update-logo"><img src="./icon.svg?v=20261209-icon-v2" alt="Logo Madrassah Al Madina"></div><h2 id="madina-permission-title">Autoriser les services ?</h2><p>Active la localisation pour les fonctions qui en ont besoin et les notifications pour être informé des nouveautés de la madrassah. Tu peux choisir séparément.</p><div class="madina-permission-items">'+(wantsLocation?'<div class="madina-permission-item"><span class="madina-permission-icon">⌖</span><span><strong>Localisation</strong><small>Pour les fonctions qui utilisent ta position, comme les services à proximité.</small></span></div>':'')+(wantsNotifications?'<div class="madina-permission-item"><span class="madina-permission-icon">♧</span><span><strong>Notifications</strong><small>Pour autoriser l’application à afficher des notifications.</small></span></div>':'')+'</div><div class="madina-update-divider"></div><div class="madina-update-actions madina-permission-actions">'+(wantsLocation?'<button type="button" class="madina-update-now" data-permission="location">Autoriser la localisation</button>':'')+(wantsNotifications?'<button type="button" class="madina-update-now" data-permission="notifications">Activer les notifications</button>':'')+'<button type="button" class="madina-update-later">Plus tard</button></div></section>';
+      overlay.innerHTML='<section class="madina-update-dialog" role="dialog" aria-modal="true" aria-labelledby="madina-permission-title"><button class="madina-update-close" type="button" aria-label="Plus tard">×</button><div class="madina-update-logo"><img src="./icon.svg?v=20261209-icon-v3" alt="Logo Madrassah Al Madina"></div><h2 id="madina-permission-title">Autoriser les services ?</h2><p>Active la localisation pour les fonctions qui en ont besoin et les notifications pour être informé des nouveautés de la madrassah. Tu peux choisir séparément.</p><div class="madina-permission-items">'+(wantsLocation?'<div class="madina-permission-item"><span class="madina-permission-icon">⌖</span><span><strong>Localisation</strong><small>Pour les fonctions qui utilisent ta position, comme les services à proximité.</small></span></div>':'')+(wantsNotifications?'<div class="madina-permission-item"><span class="madina-permission-icon">♧</span><span><strong>Notifications</strong><small>Pour autoriser l’application à afficher des notifications.</small></span></div>':'')+'</div><div class="madina-update-divider"></div><div class="madina-update-actions madina-permission-actions">'+(wantsLocation?'<button type="button" class="madina-update-now" data-permission="location">Autoriser la localisation</button>':'')+(wantsNotifications?'<button type="button" class="madina-update-now" data-permission="notifications">Activer les notifications</button>':'')+'<button type="button" class="madina-update-later">Plus tard</button></div></section>';
       document.body.appendChild(overlay);
       const close=()=>{sessionStorage.setItem(KEY,'1');overlay.remove();};
       overlay.querySelector('.madina-update-close').addEventListener('click',close);
