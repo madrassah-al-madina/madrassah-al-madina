@@ -48,7 +48,7 @@ const server = http.createServer((req, res) => {
   const browser = await engine.launch({ headless: true });
   const page = await browser.newPage();
   const errors = [];
-  page.on('pageerror', error => errors.push(error.stack || error.message));
+  page.on('pageerror', error => { errors.push(error.stack || error.message); page.evaluate(message => { window.__smokeErrors = [...(window.__smokeErrors || []), message]; }, error.message).catch(() => {}); });
   page.on('console', message => { if (message.type() === 'error') errors.push('CONSOLE: ' + message.text()); });
   page.on('requestfailed', request => errors.push('REQUEST FAILED: ' + request.url() + ' — ' + (request.failure()?.errorText || 'unknown')));
   await page.route('**/supabase-js*', route => route.fulfill({
@@ -126,8 +126,12 @@ const requestedAudioAyahs = [];
   }));
 
   try {
-    await page.goto('http://127.0.0.1:4173/inscription.html', { waitUntil: 'domcontentloaded' });
+    await page.goto('http://127.0.0.1:4173/inscription.html', { waitUntil: 'load' });
     await page.locator('#enrollment-form').waitFor();
+    await page.locator('#children input[name="child_name"]').waitFor({ state: 'visible', timeout: 10000 }).catch(async error => {
+      const state = await page.locator('#children').evaluate(el => ({ html: el.innerHTML, scriptErrors: window.__smokeErrors || [] }));
+      throw new Error('First child form did not render: ' + JSON.stringify(state) + ' — ' + error.message);
+    });
     await page.locator('#parent-name').fill('Famille Test');
     await page.locator('#parent-relation').selectOption({label:'Parent'});
     await page.locator('#parent-phone').fill('0692000000');
