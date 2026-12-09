@@ -608,14 +608,14 @@ async function wireAdminAccounts(){
    status.textContent=role==='testeur'?'Rôle Testeur attribué avec les droits enseignant.':'Rôle mis à jour.';await render();
   }));
  }
- if(!window.madinaAdminCreateClickBound){
-  window.madinaAdminCreateClickBound=true;
-  document.addEventListener('click',async event=>{
-   const button=event.target.closest('#admin-invite-form button[type="submit"]');
-   if(!button)return;
-   window.__madinaAdminCreateClickSeen=true;
+ if(!window.madinaAdminCreateSubmitBound){
+  window.madinaAdminCreateSubmitBound=true;
+  document.addEventListener('submit',async event=>{
+   const currentForm=event.target.closest('#admin-invite-form');
+   if(!currentForm)return;
    event.preventDefault();
-   const currentForm=button.closest('form');
+   window.__madinaAdminCreateSubmitSeen=true;
+   const button=currentForm.querySelector('button[type="submit"]');
    if(!currentForm||!currentForm.reportValidity())return;
    const currentRole=currentForm.querySelector('#admin-account-role');
    const currentPassword=currentForm.querySelector('[name="password"]');
