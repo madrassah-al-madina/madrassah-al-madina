@@ -1,4 +1,4 @@
-const CACHE_NAME = 'madina-shell-v56-logo-update-prompt';
+const CACHE_NAME = 'madina-shell-v57-permissions-v1';
 const APP_SHELL = [
   './', './index.html', './inscription.html', './style.css', './app.js', './stories-content.js',
   './features.js', './school.js', './auth.js', './manifest.webmanifest',
