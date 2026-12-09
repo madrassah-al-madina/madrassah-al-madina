@@ -165,6 +165,27 @@
     return;
   }
   window.madinaSupabase = client;
+
+  // Démarrage hors ligne : ne pas attendre getSession(), qui peut rester bloqué
+  // si Android n'a aucun réseau. On restaure uniquement le profil déjà mis en
+  // cache après une connexion réussie ; les écritures restent désactivées hors ligne.
+  function tryOfflineBoot() {
+    if (navigator.onLine) return false;
+    try {
+      const rawSession = storage.getItem(AUTH_STORAGE_KEY);
+      if (!rawSession) return false;
+      const savedSession = JSON.parse(rawSession);
+      const user = savedSession && savedSession.user;
+      if (!user || !user.id || !savedSession.access_token) return false;
+      if (!restoreOfflineProfile(user)) return false;
+      window.addEventListener('online', () => window.location.reload(), { once: true });
+      return true;
+    } catch (error) {
+      console.warn('[Madrassah] Démarrage hors ligne impossible :', error);
+      return false;
+    }
+  }
+  if (tryOfflineBoot()) return;
   function showLogin(message) {
     setAuthState('login');
     showError(message);
