@@ -15,7 +15,11 @@ if (!fs.existsSync(path.join(root, 'madina-logo.svg'))) throw new Error('Officia
 if (!authSource.includes('madina-logo.svg') || !authSource.includes('class="auth-logo"')) throw new Error('Real Madrassah logo is not displayed on the login screen');
 if (!serviceWorkerSource.includes("icon: './icon-192.png") || !serviceWorkerSource.includes("badge: './icon-192.png")) throw new Error('Push notification icon paths do not point to the existing root icon');
 if (serviceWorkerSource.includes("./icons/icon-192.png")) throw new Error('Push notification still references a missing icons/ directory');
-if (!manifestSource.includes('android-icon-square.svg')) throw new Error('Android install icon is missing from the web manifest');
+if (!manifestSource.includes('android-icon-square.svg?v=20261209-icon-v2')) throw new Error('Updated Android install icon is missing from the web manifest');
+if (!authSource.includes('Date.now() + REMEMBER_DURATION_MS')) throw new Error('Remember-me expiry should roll forward when Supabase refreshes the stored session');
+const kalimaBlock = appSource.slice(appSource.indexOf('Les six Kalimas'), appSource.indexOf('data-dua-panel="asma"'));
+if ((kalimaBlock.match(/Prononciation en français/g) || []).length !== 6) throw new Error('Each of the six Kalimas must have French-friendly pronunciation');
+if ((kalimaBlock.match(/Traduction en français/g) || []).length !== 6) throw new Error('Each of the six Kalimas must have a French translation');
 const appSource = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 if (!authSource.includes('function tryOfflineBoot()') || !authSource.includes('if (tryOfflineBoot()) return;')) throw new Error('Offline startup must restore a cached signed-in profile before waiting for Supabase getSession');
 if (!authSource.includes("storage.getItem(AUTH_STORAGE_KEY)") || !authSource.includes("restoreOfflineProfile(user)")) throw new Error('Offline startup does not validate and restore the locally cached account profile');
