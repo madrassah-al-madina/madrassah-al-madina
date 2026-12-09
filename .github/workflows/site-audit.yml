@@ -24,6 +24,7 @@ jobs:
       - name: Installer Playwright
         run: |
           npm install
+          npm audit --audit-level=high
           npx playwright install --with-deps chromium
       - name: Vérifier la syntaxe JavaScript
         run: |
