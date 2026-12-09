@@ -31,7 +31,7 @@
     const checkUpdate = async () => {
       try {
         if (!registrationPromise) {
-          registrationPromise = navigator.serviceWorker.register('./service-worker.js?v=20261209-offline-start-v1', {
+          registrationPromise = navigator.serviceWorker.register('./service-worker.js?v=20261209-foreign-login-v1', {
             scope: './',
             updateViaCache: 'none'
           });
@@ -118,6 +118,6 @@
   <script src="features.js?v=20261129-account-rosters-v1"></script>
   <script src="school.js?v=20261204-messaging-documents-v3"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="auth.js?v=20261209-remember-refresh-v2"></script>
+  <script src="auth.js?v=20261209-foreign-login-v1"></script>
 </body>
 </html>
