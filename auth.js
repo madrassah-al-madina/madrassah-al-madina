@@ -38,7 +38,15 @@
       }
       return localStorage.getItem(key);
     },
-    setItem: (key, value) => (rememberDevice ? localStorage : sessionStorage).setItem(key, value),
+    setItem: (key, value) => {
+      const target = rememberDevice ? localStorage : sessionStorage;
+      target.setItem(key, value);
+      // Prolonge la période de souvenir de 60 jours à chaque renouvellement
+      // effectif du jeton, au lieu de laisser expirer une session utilisée.
+      if (rememberDevice && key === AUTH_STORAGE_KEY) {
+        localStorage.setItem(REMEMBER_UNTIL_KEY, String(Date.now() + REMEMBER_DURATION_MS));
+      }
+    },
     removeItem: key => {
       localStorage.removeItem(key);
       sessionStorage.removeItem(key);
