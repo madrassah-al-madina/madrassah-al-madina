@@ -94,7 +94,7 @@
         <label class="auth-remember"><input id="madina-remember" type="checkbox"> Se souvenir de moi pendant 2 mois sur cet appareil</label>
         <button class="auth-submit" id="madina-submit" type="submit">Se connecter</button>
       </form>
-      <div class="auth-actions"><button class="auth-link" id="madina-forgot" type="button">Mot de passe oublié ?</button></div>
+      <div class="auth-actions"><button class="auth-link" id="madina-forgot" type="button">Mot de passe oublié ?</button></div><p style="margin:18px 0 0;text-align:center;font-size:13px;color:#bdc9c1">Première inscription ? <a href="./inscription.html" style="color:#e4ca85;text-decoration:underline">Remplir le dossier d’inscription</a></p>
       <p class="auth-error" id="madina-error" role="status"></p>
       <p class="auth-user">Espace réservé aux membres autorisés de la madrassah.</p>
     </section>`;
