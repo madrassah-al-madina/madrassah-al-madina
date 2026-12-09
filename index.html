@@ -59,7 +59,7 @@
     });
     const checkUpdate = async () => {
       try {
-        if(!registrationPromise) registrationPromise=navigator.serviceWorker.register('./service-worker.js?v=20261209-update-dialog-v2',{scope:'./',updateViaCache:'none'});
+        if(!registrationPromise) registrationPromise=navigator.serviceWorker.register('./service-worker.js?v=20261209-permissions-v1',{scope:'./',updateViaCache:'none'});
         const registration=await registrationPromise;
         if(registration.waiting) promptUpdate(registration);
         registration.addEventListener('updatefound',() => {
@@ -81,6 +81,64 @@
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){sessionStorage.removeItem('madina-update-later');checkUpdate();}});
     window.addEventListener('online',checkUpdate);
     window.setInterval(()=>{if(document.visibilityState==='visible')checkUpdate();},15*60*1000);
+  })();
+  </script>
+
+  <style>
+  .madina-permission-items{display:grid;gap:12px;margin:0 0 20px;text-align:left}
+  .madina-permission-item{display:flex;align-items:center;gap:13px;padding:13px;border:1px solid #e2eae5;border-radius:15px;background:#f7faf8}
+  .madina-permission-icon{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:50%;background:#103f34;color:#fff;font-size:23px}
+  .madina-permission-item strong{display:block;color:#103f34;font-size:16px}
+  .madina-permission-item small{display:block;margin-top:3px;color:#52645d;font-size:13px;line-height:1.4}
+  .madina-permission-actions button:disabled{opacity:.55;cursor:default}
+  </style>
+  <script>
+  (() => {
+    const KEY='madina-permissions-dismissed-session';
+    let shown=false;
+    const permissionState=kind=>{
+      if(kind==='location')return !('geolocation' in navigator)?'unsupported':(navigator.permissions?.query?null:'unknown');
+      if(kind==='notifications')return !('Notification' in window)?'unsupported':Notification.permission;
+      return 'unknown';
+    };
+    const showPrompt=async()=>{
+      if(shown||sessionStorage.getItem(KEY)==='1'||document.documentElement.dataset.auth!=='app')return;
+      let locationState='unknown';
+      try{if(navigator.permissions?.query){const p=await navigator.permissions.query({name:'geolocation'});locationState=p.state;}}catch(_){}
+      const notificationState=permissionState('notifications');
+      const wantsLocation=('geolocation' in navigator)&&locationState==='prompt';
+      const wantsNotifications=('Notification' in window)&&notificationState==='default'&&'serviceWorker' in navigator;
+      if(!wantsLocation&&!wantsNotifications)return;
+      shown=true;
+      const overlay=document.createElement('div');
+      overlay.className='madina-update-overlay';overlay.id='madina-permission-overlay';
+      overlay.innerHTML='<section class="madina-update-dialog" role="dialog" aria-modal="true" aria-labelledby="madina-permission-title"><button class="madina-update-close" type="button" aria-label="Plus tard">×</button><div class="madina-update-logo"><img src="./icon.svg?v=20261209-icon-v2" alt="Logo Madrassah Al Madina"></div><h2 id="madina-permission-title">Autoriser les services ?</h2><p>Active la localisation pour les fonctions qui en ont besoin et les notifications pour être informé des nouveautés de la madrassah. Tu peux choisir séparément.</p><div class="madina-permission-items">'+(wantsLocation?'<div class="madina-permission-item"><span class="madina-permission-icon">⌖</span><span><strong>Localisation</strong><small>Pour les fonctions qui utilisent ta position, comme les services à proximité.</small></span></div>':'')+(wantsNotifications?'<div class="madina-permission-item"><span class="madina-permission-icon">♧</span><span><strong>Notifications</strong><small>Pour autoriser l’application à afficher des notifications.</small></span></div>':'')+'</div><div class="madina-update-divider"></div><div class="madina-update-actions madina-permission-actions">'+(wantsLocation?'<button type="button" class="madina-update-now" data-permission="location">Autoriser la localisation</button>':'')+(wantsNotifications?'<button type="button" class="madina-update-now" data-permission="notifications">Activer les notifications</button>':'')+'<button type="button" class="madina-update-later">Plus tard</button></div></section>';
+      document.body.appendChild(overlay);
+      const close=()=>{sessionStorage.setItem(KEY,'1');overlay.remove();};
+      overlay.querySelector('.madina-update-close').addEventListener('click',close);
+      overlay.querySelector('.madina-update-later').addEventListener('click',close);
+      const refresh=async()=>{
+        let loc='unknown';try{if(navigator.permissions?.query)loc=(await navigator.permissions.query({name:'geolocation'})).state;}catch(_){}
+        const locDone=!('geolocation' in navigator)||loc!=='prompt';
+        const notifDone=!('Notification' in window)||Notification.permission!=='default';
+        if(locDone&&notifDone){overlay.remove();return;}
+        if(locDone)overlay.querySelector('[data-permission="location"]')?.remove();
+        if(notifDone)overlay.querySelector('[data-permission="notifications"]')?.remove();
+      };
+      overlay.querySelector('[data-permission="location"]')?.addEventListener('click',e=>{
+        const b=e.currentTarget;b.disabled=true;b.textContent='Demande en cours…';
+        navigator.geolocation.getCurrentPosition(()=>refresh(),()=>{b.disabled=false;b.textContent='Réessayer la localisation';},{enableHighAccuracy:false,timeout:10000,maximumAge:60000});
+      });
+      overlay.querySelector('[data-permission="notifications"]')?.addEventListener('click',async e=>{
+        const b=e.currentTarget;b.disabled=true;b.textContent='Demande en cours…';
+        try{await Notification.requestPermission();}catch(_){}
+        await refresh();
+        if(b.isConnected){b.disabled=false;b.textContent=Notification.permission==='denied'?'Autorisation refusée':'Activer les notifications';}
+      });
+    };
+    const observer=new MutationObserver(()=>{if(document.documentElement.dataset.auth==='app'){observer.disconnect();setTimeout(showPrompt,900);}});
+    observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-auth']});
+    if(document.documentElement.dataset.auth==='app')setTimeout(showPrompt,900);
   })();
   </script>
 </head>
@@ -131,10 +189,10 @@
     </main>
   </div>
   <script src="stories-content.js?v=20261202-stories-natural-voice-v1"></script>
-  <script src="app.js?v=20261209-update-dialog-v1"></script>
+  <script src="app.js?v=20261209-permissions-v1"></script>
   <script src="features.js?v=20261129-account-rosters-v1"></script>
   <script src="school.js?v=20261204-messaging-documents-v3"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="auth.js?v=20261209-update-dialog-v1"></script>
+  <script src="auth.js?v=20261209-permissions-v1"></script>
 </body>
 </html>
