@@ -1,4 +1,4 @@
-const CACHE_NAME = 'madina-shell-v54-public-enrollment';
+const CACHE_NAME = 'madina-shell-v55-update-dialog';
 const APP_SHELL = [
   './', './index.html', './inscription.html', './style.css', './app.js', './stories-content.js',
   './features.js', './school.js', './auth.js', './manifest.webmanifest',
