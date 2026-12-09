@@ -116,7 +116,7 @@ Deno.serve(async (req: Request) => {
       if (email.endsWith(".invalid") || !email.includes("@")) {
         return json({
           error: "Connexion bloquée : une connexion depuis l'étranger (ou une localisation impossible à vérifier) nécessite une adresse e-mail personnelle. Contacte l'administration de la madrassah pour faire vérifier ton déplacement.",
-        }, 403, headers);
+        }, 200, headers);
       }
 
       stage = "email_approval";
@@ -131,7 +131,7 @@ Deno.serve(async (req: Request) => {
         console.error("login diagnostic", { stage, code: otpError.code ?? null, status: otpError.status ?? null });
         return json({
           error: "Connexion bloquée par sécurité, mais l'e-mail de validation n'a pas pu être envoyé. Réessaie dans une minute ou contacte l'administration.",
-        }, 429, headers);
+        }, 200, headers);
       }
       return json({
         email_approval_required: true,
