@@ -7,7 +7,7 @@ const APP_SHELL = [
   './icon.svg?v=20261209-icon-v2',
   './icon-192.png?v=20261201-pwa-install-v2',
   './android-icon-square.svg?v=20261209-icon-v2',
-  './madina-logo.svg?v=20261205-logo-v1',
+  './madina-logo.svg?v=20261205-logo-v1',\n  'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
   './installation-guide.svg?v=20261205-samsung-guide-v1'
 ];
 self.addEventListener('message', event => {
