@@ -26,7 +26,7 @@ if (!authSource.includes('function tryOfflineBoot()') || !authSource.includes('i
 if (!authSource.includes("storage.getItem(AUTH_STORAGE_KEY)") || !authSource.includes("restoreOfflineProfile(user)")) throw new Error('Offline startup does not validate and restore the locally cached account profile');
 if (!authSource.includes("addEventListener('online', () => window.location.reload()")) throw new Error('Offline session must recover automatically after the device reconnects');
 const swRegistrationUrls = [...htmlSource.matchAll(/service-worker\.js\?v=([^'"]+)/g), ...appSource.matchAll(/service-worker\.js\?v=([^'"]+)/g)].map(match => match[1]);
-if (new Set(swRegistrationUrls).size !== 1 || swRegistrationUrls[0] !== '20261209-public-enrollment-v1') throw new Error('App and page must register the exact same service worker version URL');
+if (new Set(swRegistrationUrls).size !== 1 || swRegistrationUrls[0] !== '20261209-update-dialog-v2') throw new Error('App and page must register the exact same service worker version URL');
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
