@@ -1,4 +1,4 @@
-const CACHE_NAME = 'madina-shell-v49-brand-push-fix';
+const CACHE_NAME = 'madina-shell-v50-offline-start';
 const APP_SHELL = [
   './', './index.html', './style.css', './app.js', './stories-content.js',
   './features.js', './school.js', './auth.js', './manifest.webmanifest',
