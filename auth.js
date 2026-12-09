@@ -344,6 +344,11 @@
     });
     submit.disabled = false;
     submit.textContent = 'Se connecter';
+    if (data?.email_approval_required) {
+      password.value = '';
+      showError("Connexion depuis un pays hors de France détectée. Un lien sécurisé vient d'être envoyé à " + (data.email_hint || "l'adresse e-mail du compte") + ". Ouvre ce lien pour autoriser la connexion. Aucun accès n'est accordé avant cette validation.");
+      return;
+    }
     if (error || !data?.access_token || !data?.refresh_token) {
       showError(data?.error || "Identifiant ou mot de passe incorrect.");
       return;
