@@ -1,9 +1,8 @@
-const CACHE_NAME = 'madina-shell-v55-update-dialog';
+const CACHE_NAME = 'madina-shell-v56-logo-update-prompt';
 const APP_SHELL = [
   './', './index.html', './inscription.html', './style.css', './app.js', './stories-content.js',
   './features.js', './school.js', './auth.js', './manifest.webmanifest',
   './apple-touch-icon.png?v=20261209-icon-v2',
-  './icon.svg?v=20261209-icon-v2',
   './icon.svg?v=20261209-icon-v2',
   './icon-192.png?v=20261201-pwa-install-v2',
   './android-icon-square.svg?v=20261209-icon-v2',
@@ -53,7 +52,7 @@ self.addEventListener('install', event => {
     try { await cache.add(SUPABASE_SCRIPT); } catch (error) {
       console.warn('[Madrassah] Bibliothèque Supabase non mise en cache :', error);
     }
-  }).then(() => self.skipWaiting()));
+  }));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys()
