@@ -1,8 +1,8 @@
-const CACHE_NAME = 'madina-shell-v51-icon-kalima-remember';
+const CACHE_NAME = 'madina-shell-v52-ios-icon';
 const APP_SHELL = [
   './', './index.html', './style.css', './app.js', './stories-content.js',
   './features.js', './school.js', './auth.js', './manifest.webmanifest',
-  './apple-touch-icon.png?v=20261201-pwa-install-v2',
+  './apple-touch-icon.png?v=20261209-icon-v2',
   './icon.svg?v=20261209-icon-v2',
   './icon.svg?v=20261209-icon-v2',
   './icon-192.png?v=20261201-pwa-install-v2',
