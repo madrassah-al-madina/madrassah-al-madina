@@ -38,7 +38,7 @@ footer{text-align:center;color:#718078;font-size:12px;padding:10px 0 30px}.back{
 <main>
  <section class="intro">
   <div><h2>Bienvenue !</h2><p>Cette page est ouverte à toutes les familles. Aucun compte Parent ou Élève n'est nécessaire pour remplir ce dossier.</p><p>Complète le formulaire, puis enregistre-le ou imprime-le en A4 et remets-le directement à la madrassah. <strong>L'inscription n'est pas automatique :</strong> la madrassah étudiera le dossier et communiquera sa décision.</p><p class="hint">Un seul QR code commun permet d'accéder à cette page.</p></div>
-  <div class="qrbox"><div id="qrcode" aria-label="QR code de la page d'inscription"></div><small>QR code officiel d'inscription</small><div id="qr-fallback" hidden></div></div>
+  <div class="qrbox"><div id="qrcode" aria-label="QR code de la page d'inscription"></div><small>QR code officiel d'inscription</small><button class="btn secondary no-print" id="qr-download" type="button" hidden style="margin-top:8px;padding:7px 10px">Télécharger le QR code</button><div id="qr-fallback" hidden></div></div>
  </section>
  <form id="enrollment-form">
   <section class="panel">
@@ -112,7 +112,7 @@ footer{text-align:center;color:#718078;font-size:12px;padding:10px 0 30px}.back{
  document.getElementById('print').addEventListener('click',()=>{if(!validate())return;status.textContent='Dans la fenêtre d’impression, choisis « Enregistrer au format PDF » si tu veux garder une copie.';window.print();});
  form.addEventListener('reset',()=>{setTimeout(()=>{children.innerHTML='';childCount=0;addChild();status.textContent='Formulaire effacé.';},0);});
  const qrUrl=location.href.split('#')[0];
- function showQr(){const box=document.getElementById('qrcode'),fallback=document.getElementById('qr-fallback');if(window.QRCode){new QRCode(box,{text:qrUrl,width:132,height:132,colorDark:'#103f34',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});}else{fallback.hidden=false;fallback.textContent='Lien : '+qrUrl;}}
+ function showQr(){const box=document.getElementById('qrcode'),fallback=document.getElementById('qr-fallback');if(window.QRCode){new QRCode(box,{text:qrUrl,width:132,height:132,colorDark:'#103f34',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});const btn=document.getElementById('qr-download');btn.hidden=false;btn.addEventListener('click',()=>{const image=box.querySelector('img');const canvas=box.querySelector('canvas');const link=document.createElement('a');link.href=canvas?canvas.toDataURL('image/png'):image.src;link.download='qr-inscription-madrassah-al-madina.png';link.click();});}else{fallback.hidden=false;fallback.textContent='Lien : '+qrUrl;}}
  if(window.QRCode)showQr();else window.addEventListener('load',showQr);
 })();
 </script>
