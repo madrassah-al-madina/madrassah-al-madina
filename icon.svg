@@ -1,15 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#064a3b"/><stop offset="1" stop-color="#002f27"/></linearGradient><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#f8e6a2"/><stop offset="1" stop-color="#c59b3d"/></linearGradient></defs>
-<rect width="512" height="512" rx="118" fill="url(#g)"/>
-<rect x="61" y="58" width="390" height="395" rx="10" fill="none" stroke="url(#gold)" stroke-width="9"/>
-<path d="M140 230a96 96 0 1 1 115-112 82 82 0 1 0-115 112Z" fill="url(#gold)"/>
-<path d="M335 136v-18l13-18 13 18v18h-7v84h-12v-84Z" fill="url(#gold)"/>
-<path d="M327 157h42v8h-42zM330 181h36v8h-36zM335 205h26v8h-26z" fill="#d9b45d"/>
-<path d="M298 222v-30l14-17 14 17v30h-7v-24h-14v24Z" fill="url(#gold)"/>
-<path d="M61 276Q256 248 451 276V453H61Z" fill="#f3edda"/>
-<path d="M72 286Q256 260 440 286" fill="none" stroke="#c5a14f" stroke-width="3"/>
-<text x="256" y="331" text-anchor="middle" font-family="Georgia,serif" font-size="18" letter-spacing="3" fill="#45604f">MADRASSAH</text>
-<text x="256" y="375" text-anchor="middle" font-family="Georgia,serif" font-size="32" font-weight="bold" fill="#174638">AL MADINA</text>
-<path d="M178 393h156" stroke="#c49b45" stroke-width="2"/>
-<text x="256" y="425" text-anchor="middle" font-family="serif" font-size="20" fill="#47624f">المدينة</text>
+<defs>
+ <linearGradient id="green" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#07513f"/><stop offset="1" stop-color="#002c24"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f8e6a2"/><stop offset="1" stop-color="#c59a3d"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#green)"/>
+<path d="M92 444V220C92 116 165 48 256 48s164 68 164 172v224Z" fill="#064333" stroke="#d8b65f" stroke-width="8"/>
+<rect x="113" y="155" width="286" height="268" rx="12" fill="#f3edda" stroke="url(#gold)" stroke-width="12"/>
+<path d="M125 292V167h262v125c-77-17-185-17-262 0Z" fill="#064333"/>
+<path d="M166 263a75 75 0 1 1 86-96 64 64 0 1 0-86 96Z" fill="url(#gold)"/>
+<path d="M292 263V190l17-21 17 21v73h-10v-51h-14v51Z" fill="url(#gold)"/>
+<path d="M286 212h46v9h-46zM291 238h36v9h-36z" fill="#d5ad50"/>
+<path d="M350 263v-49l13-16 13 16v49h-9v-32h-8v32Z" fill="url(#gold)"/>
+<path d="M125 298Q256 281 387 298" fill="none" stroke="#c7a252" stroke-width="3"/>
+<text x="256" y="345" text-anchor="middle" font-family="Georgia,serif" font-size="18" letter-spacing="3" fill="#53664e">MADRASSAH</text>
+<text x="256" y="389" text-anchor="middle" font-family="Georgia,serif" font-size="39" font-weight="bold" fill="#174638">AL MADINA</text>
 </svg>
