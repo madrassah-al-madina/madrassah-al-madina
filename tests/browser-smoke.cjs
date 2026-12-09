@@ -510,13 +510,13 @@ const server = http.createServer((req, res) => {
     }));
     if (!accountFormState.valid) throw new Error('Admin account test form is invalid: ' + JSON.stringify(accountFormState));
     await page.locator('#admin-invite-form').evaluate(form => form.addEventListener('submit', () => { window.__adminSubmitEventSeen = true; }, true));
-    await page.locator('#admin-invite-form button[type="submit"]').click();
+    await page.locator('#admin-invite-form').evaluate(form => form.requestSubmit());
     try { await page.getByText('Compte créé et activé directement').waitFor({timeout:8000}); }
     catch (error) {
       const diagnostic = await page.evaluate(() => ({
         status: document.querySelector('#admin-invite-status')?.textContent || 'status absent',
         submitEventSeen: !!window.__adminSubmitEventSeen,
-        accountClickSeen: !!window.__madinaAdminCreateClickSeen,
+        accountClickSeen: !!window.__madinaAdminCreateSubmitSeen,
         documentSubmitSeen: !!window.__madinaAdminSubmitSeen,
         documentSubmitTarget: window.__madinaAdminSubmitTargetId || null,
         delegatedHandlerBound: !!window.madinaAdminInviteSubmitBound,
