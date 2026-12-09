@@ -103,7 +103,7 @@
     };
     const showPrompt=async()=>{
       if(shown||sessionStorage.getItem(KEY)==='1'||document.documentElement.dataset.auth!=='app')return;
-      let locationState='unknown';
+      let locationState='prompt';
       try{if(navigator.permissions?.query){const p=await navigator.permissions.query({name:'geolocation'});locationState=p.state;}}catch(_){}
       const notificationState=permissionState('notifications');
       const wantsLocation=('geolocation' in navigator)&&locationState==='prompt';
@@ -117,9 +117,10 @@
       const close=()=>{sessionStorage.setItem(KEY,'1');overlay.remove();};
       overlay.querySelector('.madina-update-close').addEventListener('click',close);
       overlay.querySelector('.madina-update-later').addEventListener('click',close);
+      let locationResolved=false;
       const refresh=async()=>{
-        let loc='unknown';try{if(navigator.permissions?.query)loc=(await navigator.permissions.query({name:'geolocation'})).state;}catch(_){}
-        const locDone=!('geolocation' in navigator)||loc!=='prompt';
+        let loc='prompt';try{if(navigator.permissions?.query)loc=(await navigator.permissions.query({name:'geolocation'})).state;}catch(_){}
+        const locDone=!('geolocation' in navigator)||locationResolved||loc!=='prompt';
         const notifDone=!('Notification' in window)||Notification.permission!=='default';
         if(locDone&&notifDone){overlay.remove();return;}
         if(locDone)overlay.querySelector('[data-permission="location"]')?.remove();
@@ -127,7 +128,7 @@
       };
       overlay.querySelector('[data-permission="location"]')?.addEventListener('click',e=>{
         const b=e.currentTarget;b.disabled=true;b.textContent='Demande en cours…';
-        navigator.geolocation.getCurrentPosition(()=>refresh(),()=>{b.disabled=false;b.textContent='Réessayer la localisation';},{enableHighAccuracy:false,timeout:10000,maximumAge:60000});
+        navigator.geolocation.getCurrentPosition(()=>{locationResolved=true;refresh();},error=>{if(error?.code===1){locationResolved=true;refresh();}else{b.disabled=false;b.textContent='Réessayer la localisation';}},{enableHighAccuracy:false,timeout:10000,maximumAge:60000});
       });
       overlay.querySelector('[data-permission="notifications"]')?.addEventListener('click',async e=>{
         const b=e.currentTarget;b.disabled=true;b.textContent='Demande en cours…';
