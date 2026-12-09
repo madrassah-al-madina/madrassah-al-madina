@@ -162,7 +162,7 @@ async function refreshInstalledApp(button,status){
  try{
   if(!('serviceWorker' in navigator))throw new Error('service_worker_unavailable');
   let registration=await navigator.serviceWorker.getRegistration('./');
-  if(!registration)registration=await navigator.serviceWorker.register('./service-worker.js?v=20261209-offline-start-v1',{scope:'./',updateViaCache:'none'});
+  if(!registration)registration=await navigator.serviceWorker.register('./service-worker.js?v=20261209-foreign-login-v1',{scope:'./',updateViaCache:'none'});
   await registration.update();
   if(registration.waiting&&navigator.serviceWorker.controller){
    status.textContent='Nouvelle version prête. Redémarrage de l’application…';
