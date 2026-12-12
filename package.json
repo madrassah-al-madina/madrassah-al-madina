@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:audit": "node tests/site-audit.mjs"
+    "test:audit": "node tests/site-audit.mjs",
+    "test:buttons": "node tests/button-tester.mjs"
   },
   "devDependencies": {
     "playwright": "^1.55.0"
