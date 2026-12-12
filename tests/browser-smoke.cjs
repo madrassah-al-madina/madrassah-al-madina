@@ -17,7 +17,7 @@ if (!fs.existsSync(path.join(root, 'madina-logo.svg'))) throw new Error('Officia
 if (!authSource.includes('madina-logo.svg') || !authSource.includes('class="auth-logo"')) throw new Error('Real Madrassah logo is not displayed on the login screen');
 if (!serviceWorkerSource.includes("icon: './icon-192.png") || !serviceWorkerSource.includes("badge: './icon-192.png")) throw new Error('Push notification icon paths do not point to the existing root icon');
 if (serviceWorkerSource.includes("./icons/icon-192.png")) throw new Error('Push notification still references a missing icons/ directory');
-if (!manifestSource.includes('android-icon-square.svg?v=20261209-icon-v2')) throw new Error('Updated Android install icon is missing from the web manifest');
+if (!manifestSource.includes('android-icon-square.svg?v=20261209-icon-v3')) throw new Error('Updated Android install icon is missing from the web manifest');
 if (!authSource.includes('Date.now() + REMEMBER_DURATION_MS')) throw new Error('Remember-me expiry should roll forward when Supabase refreshes the stored session');
 const kalimaBlock = appSource.slice(appSource.indexOf('Les six Kalimas'), appSource.indexOf('data-dua-panel="asma"'));
 if ((kalimaBlock.match(/Prononciation en français/g) || []).length !== 6) throw new Error('Each of the six Kalimas must have French-friendly pronunciation');
@@ -26,7 +26,7 @@ if (!authSource.includes('function tryOfflineBoot()') || !authSource.includes('i
 if (!authSource.includes("storage.getItem(AUTH_STORAGE_KEY)") || !authSource.includes("restoreOfflineProfile(user)")) throw new Error('Offline startup does not validate and restore the locally cached account profile');
 if (!authSource.includes("addEventListener('online', () => window.location.reload()")) throw new Error('Offline session must recover automatically after the device reconnects');
 const swRegistrationUrls = [...htmlSource.matchAll(/service-worker\.js\?v=([^'"]+)/g), ...appSource.matchAll(/service-worker\.js\?v=([^'"]+)/g)].map(match => match[1]);
-if (new Set(swRegistrationUrls).size !== 1 || swRegistrationUrls[0] !== '20261209-update-dialog-v2') throw new Error('App and page must register the exact same service worker version URL');
+if (new Set(swRegistrationUrls).size !== 1 || swRegistrationUrls[0] !== '20261212-logo-refresh-v3') throw new Error('App and page must register the exact same service worker version URL');
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -46,6 +46,42 @@ const server = http.createServer((req, res) => {
   await new Promise(resolve => server.listen(4173, '127.0.0.1', resolve));
   const engine = process.env.BROWSER_ENGINE === 'webkit' ? webkit : chromium;
   const browser = await engine.launch({ headless: true });
+  // Simulate an already-installed PWA whose old service worker has a waiting update.
+  // This verifies the actual update dialog and the SKIP_WAITING handshake in a browser.
+  const updateContext = await browser.newContext();
+  const updatePage = await updateContext.newPage();
+  await updatePage.addInitScript(() => {
+    const posted = [];
+    const registration = {
+      waiting: { postMessage: message => posted.push(message) },
+      installing: null,
+      addEventListener() {},
+      update: async () => {}
+    };
+    const serviceWorker = {
+      controller: {},
+      register: async () => registration,
+      getRegistration: async () => registration,
+      addEventListener() {},
+      ready: Promise.resolve(registration)
+    };
+    Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: serviceWorker });
+    window.__postedServiceWorkerMessages = posted;
+  });
+  await updatePage.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+  await updatePage.locator('#madina-update-overlay').waitFor({ state: 'attached', timeout: 8000 });
+  const updateDialog = await updatePage.locator('#madina-update-overlay').evaluate(el => ({
+    title: el.querySelector('h2')?.textContent,
+    logo: el.querySelector('.madina-update-logo img')?.getAttribute('src'),
+    buttons: [...el.querySelectorAll('.madina-update-actions button')].map(button => button.textContent.trim())
+  }));
+  if (updateDialog.title !== 'Mise à jour disponible !') throw new Error('Update dialog title is incorrect: ' + JSON.stringify(updateDialog));
+  if (!updateDialog.logo?.includes('icon.svg?v=20261209-icon-v3')) throw new Error('Update dialog still points to a cached/old logo: ' + JSON.stringify(updateDialog));
+  if (!updateDialog.buttons.includes('Mettre à jour maintenant') || !updateDialog.buttons.includes('Plus tard')) throw new Error('Update dialog actions are missing: ' + JSON.stringify(updateDialog));
+  await updatePage.locator('.madina-update-now').click();
+  await updatePage.waitForFunction(() => window.__postedServiceWorkerMessages?.some(message => message.type === 'SKIP_WAITING'));
+  console.log('PASS: simulated installed PWA detects a waiting update, displays the v3 logo and sends SKIP_WAITING.');
+  await updateContext.close();
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', error => { errors.push(error.stack || error.message); page.evaluate(message => { window.__smokeErrors = [...(window.__smokeErrors || []), message]; }, error.message).catch(() => {}); });
