@@ -27,7 +27,9 @@ jobs:
             echo "Checking $file"
             node --check "$file"
           done
-      - name: Test the site in Chromium
+      - name: Test PWA logo update in Chromium
+        run: node tests/logo-update-smoke.cjs
+      - name: Test PWA logo update in WebKit (Safari simulation)
+        run: BROWSER_ENGINE=webkit node tests/logo-update-smoke.cjs
+      - name: Test the rest of the site in Chromium
         run: node tests/browser-smoke.cjs
-      - name: Test the site in WebKit (Safari simulation)
-        run: BROWSER_ENGINE=webkit node tests/browser-smoke.cjs
