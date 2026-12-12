@@ -79,6 +79,30 @@ try {
         add('FAIL', 'navigation', { role: prefix, label: 'Navigation principale', reason: 'Aucun bouton de navigation trouvé après connexion.' });
       }
 
+      const seenButtons = new Set();
+      async function inventoryButtonsForCurrentPage() {
+        const currentTitle = (await page.locator('#page-title').textContent().catch(() => '')).trim() || 'Page publique';
+        const found = await page.locator('button:visible, [role="button"]:visible').evaluateAll(elements => elements.map(el => ({
+          label: (el.innerText || el.getAttribute('aria-label') || el.title || 'Bouton sans texte').replace(/\\s+/g, ' ').trim(),
+          id: el.id || '',
+          disabled: !!el.disabled,
+          type: el.getAttribute('type') || 'button'
+        })));
+        for (const button of found) {
+          const key = [currentTitle, button.id, button.label].join('|');
+          if (seenButtons.has(key)) continue;
+          seenButtons.add(key);
+          const risky = button.type === 'submit' || /supprimer|effacer|retirer|ajouter|créer|creer|enregistrer|sauvegarder|publier|envoyer|valider|confirmer|déconnexion|logout|payer|inscrire|affecter/i.test(button.label);
+          add('SKIP', 'buttons', {
+            role: prefix, ...button, page: currentTitle,
+            reason: button.disabled ? 'Bouton désactivé.' :
+              risky ? 'Inventorié sans clic : action susceptible de modifier des données.' :
+              'Bouton repéré et activé ; son action doit être testée dans un scénario dédié sans risque.'
+          });
+        }
+      }
+      await inventoryButtonsForCurrentPage();
+
       for (const item of navItems) {
         const selector = item.kind === 'page' ? '[data-page="' + item.key + '"]' : '[data-school-page="' + item.key + '"]';
         if (!item.visible || item.disabled) {
@@ -94,30 +118,12 @@ try {
           }));
           if (!state.title || !state.content) throw new Error('La page est vide après le clic.');
           add('PASS', 'navigation', { role: prefix, label: item.label, selector, pageTitle: state.title });
+          await inventoryButtonsForCurrentPage();
         } catch (error) {
           add('FAIL', 'navigation', { role: prefix, label: item.label, selector, reason: error.message });
         }
       }
 
-      const buttonInventory = await page.locator('button:visible, [role="button"]:visible').evaluateAll(elements => elements.map(el => ({
-        label: (el.innerText || el.getAttribute('aria-label') || el.title || 'Bouton sans texte').replace(/\\s+/g, ' ').trim(),
-        id: el.id || '',
-        disabled: !!el.disabled,
-        type: el.getAttribute('type') || 'button',
-        page: document.querySelector('#page-title')?.textContent?.trim() || 'Page publique'
-      })));
-      const seen = new Set();
-      for (const button of buttonInventory) {
-        const key = [button.page, button.id, button.label].join('|');
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const risky = button.type === 'submit' || /supprimer|effacer|retirer|ajouter|créer|creer|enregistrer|sauvegarder|publier|envoyer|valider|confirmer|déconnexion|logout|payer|inscrire|affecter/i.test(button.label);
-        add(button.disabled ? 'SKIP' : 'PASS', 'buttons', {
-          role: prefix, ...button,
-          reason: risky ? 'Inventorié uniquement : aucune action qui modifie les données n’est déclenchée.' :
-            button.disabled ? 'Bouton désactivé.' : 'Bouton visible et activé ; action métier non destructive non simulée automatiquement.'
-        });
-      }
       report.notes.push(prefix + ' : les boutons de navigation ont été cliqués ; les boutons qui peuvent créer, envoyer, supprimer ou modifier des données sont uniquement inventoriés.');
     } catch (error) {
       add('FAIL', 'navigation', { role: prefix, label: 'Parcours de test', reason: error.message });
