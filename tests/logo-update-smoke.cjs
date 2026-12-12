@@ -10,16 +10,20 @@ const icon = fs.readFileSync(path.join(root, 'icon.svg'), 'utf8');
 const loginLogo = fs.readFileSync(path.join(root, 'madina-logo.svg'), 'utf8');
 const auth = fs.readFileSync(path.join(root, 'auth.js'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
+const guide = fs.readFileSync(path.join(root, 'installation-guide.svg'), 'utf8');
+assert(fs.statSync(path.join(root, 'madina-logo.webp')).size > 1000, 'Uploaded logo asset is missing or incomplete');
+assert(guide.includes('madina-logo.webp'), 'Installation guide does not use the uploaded logo');
 
 function assert(condition, message) { if (!condition) throw new Error(message); }
 assert(icon === loginLogo, 'Login logo and app icon artwork are not identical');
+assert(icon.includes('madina-logo.webp'), 'Exact uploaded logo is not referenced by app icon');
 assert(auth.includes('madina-logo.svg?v=20261212-logo-v3'), 'Login/maintenance screen is not using the current logo URL');
 assert(!auth.includes('20261205-logo-v1'), 'Legacy logo cache URL remains in auth.js');
 assert(manifest.icons.every(item => item.src === 'android-icon-square.svg?v=20261209-icon-v3'), 'Android manifest icons are not on the current logo version');
 assert(html.includes('icon.svg?v=20261209-icon-v3'), 'Browser tab/app icon is not cache-busted to the current logo');
 assert(html.includes('madina-update-overlay'), 'Update dialog markup is missing');
 assert(html.includes('service-worker.js?v=20261212-logo-refresh-v3'), 'Page service worker URL is not refreshed');
-assert(sw.includes('madina-shell-v59-current-logo-v1') && sw.includes('madina-logo.svg?v=20261212-logo-v3'), 'PWA cache does not include the current logo');
+assert(sw.includes('madina-shell-v61-uploaded-logo-v1') && sw.includes('madina-logo.svg?v=20261212-logo-v3'), 'PWA cache does not include the current logo');
 
 const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.svg':'image/svg+xml', '.webmanifest':'application/manifest+json', '.png':'image/png' };
 const server = http.createServer((req, res) => {
