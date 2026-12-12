@@ -20,7 +20,7 @@ jobs:
       - name: Install Playwright
         run: |
           npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
       - name: Check JavaScript syntax
         run: |
           for file in app.js features.js school.js auth.js service-worker.js; do
@@ -29,3 +29,5 @@ jobs:
           done
       - name: Test the site in Chromium
         run: node tests/browser-smoke.cjs
+      - name: Test the site in WebKit (Safari simulation)
+        run: BROWSER_ENGINE=webkit node tests/browser-smoke.cjs
