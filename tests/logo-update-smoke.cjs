@@ -25,7 +25,7 @@ assert(html.includes('madina-update-overlay'), 'Update dialog markup is missing'
 assert(html.includes('service-worker.js?v=20261212-logo-refresh-v3'), 'Page service worker URL is not refreshed');
 assert(sw.includes('madina-shell-v61-uploaded-logo-v1') && sw.includes('madina-logo.svg?v=20261212-logo-v3'), 'PWA cache does not include the current logo');
 
-const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.svg':'image/svg+xml', '.webmanifest':'application/manifest+json', '.png':'image/png' };
+const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.svg':'image/svg+xml', '.webmanifest':'application/manifest+json', '.png':'image/png', '.webp':'image/webp' };
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
   const file = path.resolve(root, pathname === '/' ? 'index.html' : '.' + pathname);
