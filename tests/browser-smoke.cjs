@@ -424,7 +424,30 @@ const requestedAudioAyahs = [];
     await page.waitForFunction(() => window.lastClass1Utterance === 'bine');
     if (await page.locator('#class1-speed').inputValue() !== '0.5' || await page.locator('#class1-repeat').inputValue() !== '3') throw new Error('Class 1 audio speed/repeat controls failed');
     await page.locator('#class1-stop').click();
-    await page.evaluate(() => { window.class1SpeechLog = []; window.class1ActiveSpeech = 0; window.class1MaxConcurrentSpeech = 0; });
+    // Restore the deterministic speech mock after the Prophet-stories audio tests,
+    // which install their own speech shim and can leave the Class 1 test harness stale.
+    await page.evaluate(() => {
+      window.class1SpeechLog = [];
+      window.class1ActiveSpeech = 0;
+      window.class1MaxConcurrentSpeech = 0;
+      window.class1SpeechVersion = 0;
+      Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable:true, value:class { constructor(text){ this.text=text; window.lastClass1Utterance=text; } } });
+      Object.defineProperty(window, 'speechSynthesis', { configurable:true, value:{
+        speak(utterance) {
+          window.class1SpeechLog.push(utterance.text);
+          const version=window.class1SpeechVersion;
+          window.class1ActiveSpeech++;
+          window.class1MaxConcurrentSpeech=Math.max(window.class1MaxConcurrentSpeech,window.class1ActiveSpeech);
+          setTimeout(() => {
+            if(version!==window.class1SpeechVersion)return;
+            window.class1ActiveSpeech=Math.max(0,window.class1ActiveSpeech-1);
+            utterance.onend && utterance.onend();
+          }, 0);
+        },
+        cancel(){window.class1SpeechVersion++;window.class1ActiveSpeech=0;},
+        get speaking(){return window.class1ActiveSpeech>0;}
+      }});
+    });
     await page.locator('#class1-test-three').click();
     await page.waitForFunction(() => window.class1SpeechLog.length >= 3, { timeout: 12000 });
     const pronunciation = await page.evaluate(() => window.class1SpeechLog.slice(-3));
