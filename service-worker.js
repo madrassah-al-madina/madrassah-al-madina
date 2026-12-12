@@ -1,4 +1,4 @@
-const CACHE_NAME = 'madina-shell-v58-logo-refresh-v1';
+const CACHE_NAME = 'madina-shell-v59-current-logo-v1';
 const APP_SHELL = [
   './', './index.html', './inscription.html', './style.css', './app.js', './stories-content.js',
   './features.js', './school.js', './auth.js', './manifest.webmanifest',
@@ -6,7 +6,7 @@ const APP_SHELL = [
   './icon.svg?v=20261209-icon-v3',
   './icon-192.png?v=20261201-pwa-install-v2',
   './android-icon-square.svg?v=20261209-icon-v3',
-  './madina-logo.svg?v=20261209-logo-v2',
+  './madina-logo.svg?v=20261212-logo-v3',
   'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
   './installation-guide.svg?v=20261205-samsung-guide-v1'
 ];
