@@ -206,7 +206,8 @@ const requestedAudioAyahs = [];
     if (await page.locator('html').getAttribute('data-auth') !== 'app') throw new Error('Authentication mock did not open the app shell; auth=' + await page.locator('html').getAttribute('data-auth') + '; errors=' + errors.join(' | '));
     await page.getByText('Bienvenue à la Madrassah').waitFor();
     // Dismiss the intentional first-login permissions prompt so it cannot cover navigation controls during this unrelated smoke test.
-    await page.locator('#madina-permission-overlay .madina-update-later').waitFor({ state:'visible', timeout:1500 }).then(button => button.click()).catch(() => {});
+    await page.waitForTimeout(1100);
+    await page.locator('#madina-permission-overlay').evaluate(overlay => overlay.remove()).catch(() => {});
     await page.evaluate(() => {
       const input=document.createElement('input');input.type='text';input.id='direction-auto-test';document.body.appendChild(input);
       const area=document.createElement('textarea');area.id='direction-auto-textarea-test';document.body.appendChild(area);
