@@ -1,0 +1,45 @@
+name: Bot testeur des boutons
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1'
+  push:
+    branches: [main]
+    paths:
+      - 'app.js'
+      - 'auth.js'
+      - 'school.js'
+      - 'features.js'
+      - 'tests/button-tester.mjs'
+      - '.github/workflows/button-tester.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  button-tester:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MADINA_TEST_URL: https://madrassah-al-madina.github.io/madrassah-al-madina/
+      MADINA_TEST_ACCOUNTS_JSON: ${{ secrets.MADINA_TEST_ACCOUNTS_JSON }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installer Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Lancer le bot testeur
+        run: npm run test:buttons
+      - name: Publier le rapport
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-bot-testeur
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 14
