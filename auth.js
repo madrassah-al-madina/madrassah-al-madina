@@ -88,7 +88,7 @@
       <p class="auth-muted">Accède à ton espace sécurisé.</p>
       <form id="madina-login">
         <label for="madina-identifier">Identifiant</label>
-        <input id="madina-identifier" type="text" autocomplete="username" required placeholder="Ex. : Adil.rojoa" value="">
+        <input id="madina-identifier" type="text" autocomplete="username" required placeholder="Identifiant" value="">
         <label for="madina-password">Mot de passe</label>
         <input id="madina-password" type="password" autocomplete="current-password" required>
         <label class="auth-remember"><input id="madina-remember" type="checkbox"> Se souvenir de moi pendant 2 mois sur cet appareil</label>
