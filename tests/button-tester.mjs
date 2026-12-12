@@ -71,7 +71,7 @@ try {
       const navItems = await page.locator('#navigation button[data-page], #navigation button[data-school-page]').evaluateAll(elements => elements.map(el => ({
         kind: el.hasAttribute('data-page') ? 'page' : 'school',
         key: el.getAttribute('data-page') || el.getAttribute('data-school-page'),
-        label: (el.innerText || el.getAttribute('aria-label') || el.title || 'Sans titre').replace(/\\s+/g, ' ').trim(),
+        label: (el.innerText || el.getAttribute('aria-label') || el.title || 'Sans titre').replace(/\s+/g, ' ').trim(),
         visible: !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length),
         disabled: !!el.disabled
       })));
@@ -83,7 +83,7 @@ try {
       async function inventoryButtonsForCurrentPage() {
         const currentTitle = (await page.locator('#page-title').textContent().catch(() => '')).trim() || 'Page publique';
         const found = await page.locator('button:visible, [role="button"]:visible').evaluateAll(elements => elements.map(el => ({
-          label: (el.innerText || el.getAttribute('aria-label') || el.title || 'Bouton sans texte').replace(/\\s+/g, ' ').trim(),
+          label: (el.innerText || el.getAttribute('aria-label') || el.title || 'Bouton sans texte').replace(/\s+/g, ' ').trim(),
           id: el.id || '',
           disabled: !!el.disabled,
           type: el.getAttribute('type') || 'button'
@@ -155,8 +155,8 @@ try {
   lines.push('', '## Boutons inventoriés');
   for (const item of report.buttons) lines.push('- **' + item.status + '** — ' + item.role + ' — ' + item.label + ' (' + item.page + ') — ' + item.reason);
   lines.push('', '## Remarques', ...report.notes.map(note => '- ' + note));
-  fs.writeFileSync('test-results/button-tester.md', lines.join('\\n'));
-  console.log(lines.join('\\n'));
+  fs.writeFileSync('test-results/button-tester.md', lines.join('\n'));
+  console.log(lines.join('\n'));
   await browser.close();
   if (report.summary.failed > 0) process.exitCode = 1;
 }
