@@ -162,7 +162,7 @@ async function refreshInstalledApp(button,status){
  try{
   if(!('serviceWorker' in navigator))throw new Error('service_worker_unavailable');
   let registration=await navigator.serviceWorker.getRegistration('./');
-  if(!registration)registration=await navigator.serviceWorker.register('./service-worker.js?v=20261209-update-dialog-v2',{scope:'./',updateViaCache:'none'});
+  if(!registration)registration=await navigator.serviceWorker.register('./service-worker.js?v=20261212-logo-refresh-v3',{scope:'./',updateViaCache:'none'});
   await registration.update();
   if(registration.waiting&&navigator.serviceWorker.controller){
    status.textContent='Une nouvelle version est prête. Utilise la fenêtre de mise à jour ou recharge la page pour l’installer.';
