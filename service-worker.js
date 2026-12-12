@@ -6,7 +6,7 @@ const APP_SHELL = [
   './icon.svg?v=20261209-icon-v3',
   './icon-192.png?v=20261201-pwa-install-v2',
   './android-icon-square.svg?v=20261209-icon-v3',
-  './madina-logo.svg?v=20261212-logo-v3',
+  './madina-logo.svg?v=20261212-logo-v3', './madina-logo.webp',
   'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
   './installation-guide.svg?v=20261205-samsung-guide-v1'
 ];
