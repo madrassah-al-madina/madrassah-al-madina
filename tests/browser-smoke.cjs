@@ -15,6 +15,11 @@ const appSource = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 
 if (!fs.existsSync(path.join(root, 'madina-logo.svg'))) throw new Error('Official Madrassah logo asset is missing');
 if (!authSource.includes('madina-logo.svg') || !authSource.includes('class="auth-logo"')) throw new Error('Real Madrassah logo is not displayed on the login screen');
+if (!authSource.includes('madina-logo.svg?v=20261212-logo-v3') || authSource.includes('20261205-logo-v1')) throw new Error('Login and maintenance screens still reference the legacy logo cache');
+if (!serviceWorkerSource.includes('madina-logo.svg?v=20261212-logo-v3')) throw new Error('Current login logo is missing from the PWA shell cache');
+const currentLogoSource = fs.readFileSync(path.join(root, 'icon.svg'), 'utf8');
+const loginLogoSource = fs.readFileSync(path.join(root, 'madina-logo.svg'), 'utf8');
+if (currentLogoSource !== loginLogoSource) throw new Error('Login logo artwork differs from the current app icon');
 if (!serviceWorkerSource.includes("icon: './icon-192.png") || !serviceWorkerSource.includes("badge: './icon-192.png")) throw new Error('Push notification icon paths do not point to the existing root icon');
 if (serviceWorkerSource.includes("./icons/icon-192.png")) throw new Error('Push notification still references a missing icons/ directory');
 if (!manifestSource.includes('android-icon-square.svg?v=20261209-icon-v3')) throw new Error('Updated Android install icon is missing from the web manifest');
