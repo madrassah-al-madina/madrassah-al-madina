@@ -1,4 +1,4 @@
-const CACHE_NAME = 'madina-shell-v59-current-logo-v1';
+const CACHE_NAME = 'madina-shell-v61-uploaded-logo-v1';
 const APP_SHELL = [
   './', './index.html', './inscription.html', './style.css', './app.js', './stories-content.js',
   './features.js', './school.js', './auth.js', './manifest.webmanifest',
