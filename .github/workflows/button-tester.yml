@@ -3,7 +3,7 @@ name: Bot testeur des boutons
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 6 * * 1'
+    - cron: '0 6 * * *'
   push:
     branches: [main]
     paths:
@@ -49,3 +49,5 @@ jobs:
           path: test-results/
           if-no-files-found: warn
           retention-days: 14
+
+# Le bot s'exécute chaque jour et après chaque modification du site.
