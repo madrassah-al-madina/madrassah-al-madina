@@ -2,7 +2,7 @@ const CACHE_NAME = 'madina-shell-v62-uploaded-logo-v2';
 const APP_SHELL = [
   './', './index.html', './inscription.html', './style.css', './app.js', './stories-content.js',
   './features.js', './school.js', './auth.js', './manifest.webmanifest',
-  './apple-touch-icon.png?v=20261213-uploaded-logo-v1',
+  './madina-logo.webp?v=20261213-uploaded-logo-v1',
   './icon.svg?v=20261213-uploaded-logo-v1',
   './android-icon-square.svg?v=20261213-uploaded-logo-v1',
   './madina-logo.svg?v=20261213-uploaded-logo-v1', './madina-logo.webp',
