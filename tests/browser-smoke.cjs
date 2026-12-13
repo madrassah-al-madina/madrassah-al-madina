@@ -15,17 +15,17 @@ const appSource = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 
 if (!fs.existsSync(path.join(root, 'madina-logo.svg'))) throw new Error('Official Madrassah logo asset is missing');
 if (!authSource.includes('madina-logo.svg') || !authSource.includes('class="auth-logo"')) throw new Error('Real Madrassah logo is not displayed on the login screen');
-if (!authSource.includes('madina-logo.svg?v=20261213-uploaded-logo-v1') || authSource.includes('20261205-logo-v1')) throw new Error('Login and maintenance screens still reference the legacy logo cache');
-if (!appSource.includes('madina-logo.svg?v=20261213-uploaded-logo-v1') || !appSource.includes('installation-guide.svg?v=20261213-guide-logo-v1')) throw new Error('Install page does not use the uploaded logo and current guide');
-if (!appSource.includes("icon:'./icon.svg?v=20261213-uploaded-logo-v1'")) throw new Error('Test notification does not use the uploaded logo');
+if (!authSource.includes('madina-logo.svg?v=20261213-uploaded-logo-v2') || authSource.includes('20261205-logo-v1')) throw new Error('Login and maintenance screens still reference the legacy logo cache');
+if (!appSource.includes('madina-logo.svg?v=20261213-uploaded-logo-v2') || !appSource.includes('installation-guide.svg?v=20261213-guide-logo-v1')) throw new Error('Install page does not use the uploaded logo and current guide');
+if (!appSource.includes("icon:'./icon.svg?v=20261213-uploaded-logo-v2'")) throw new Error('Test notification does not use the uploaded logo');
 if (!serviceWorkerSource.includes("'./madina-logo.webp'")) throw new Error('Uploaded logo image is not pre-cached for offline use');
-if (!serviceWorkerSource.includes('madina-logo.svg?v=20261213-uploaded-logo-v1')) throw new Error('Current login logo is missing from the PWA shell cache');
+if (!serviceWorkerSource.includes('madina-logo.svg?v=20261213-uploaded-logo-v2')) throw new Error('Current login logo is missing from the PWA shell cache');
 const currentLogoSource = fs.readFileSync(path.join(root, 'icon.svg'), 'utf8');
 const loginLogoSource = fs.readFileSync(path.join(root, 'madina-logo.svg'), 'utf8');
 if (currentLogoSource !== loginLogoSource) throw new Error('Login logo artwork differs from the current app icon');
-if (!serviceWorkerSource.includes("icon: './icon.svg?v=20261213-uploaded-logo-v1'") || !serviceWorkerSource.includes("badge: './icon.svg?v=20261213-uploaded-logo-v1'")) throw new Error('Push notification icon paths do not point to the current uploaded logo');
+if (!serviceWorkerSource.includes("icon: './icon.svg?v=20261213-uploaded-logo-v2'") || !serviceWorkerSource.includes("badge: './icon.svg?v=20261213-uploaded-logo-v2'")) throw new Error('Push notification icon paths do not point to the current uploaded logo');
 if (serviceWorkerSource.includes("./icons/icon-192.png")) throw new Error('Push notification still references a missing icons/ directory');
-if (!manifestSource.includes('android-icon-square.svg?v=20261213-uploaded-logo-v1')) throw new Error('Updated Android install icon is missing from the web manifest');
+if (!manifestSource.includes('android-icon-square.svg?v=20261213-uploaded-logo-v2')) throw new Error('Updated Android install icon is missing from the web manifest');
 if (!authSource.includes('Date.now() + REMEMBER_DURATION_MS')) throw new Error('Remember-me expiry should roll forward when Supabase refreshes the stored session');
 const kalimaBlock = appSource.slice(appSource.indexOf('Les six Kalimas'), appSource.indexOf('data-dua-panel="asma"'));
 if ((kalimaBlock.match(/Prononciation en français/g) || []).length !== 6) throw new Error('Each of the six Kalimas must have French-friendly pronunciation');
@@ -34,7 +34,7 @@ if (!authSource.includes('function tryOfflineBoot()') || !authSource.includes('i
 if (!authSource.includes("storage.getItem(AUTH_STORAGE_KEY)") || !authSource.includes("restoreOfflineProfile(user)")) throw new Error('Offline startup does not validate and restore the locally cached account profile');
 if (!authSource.includes("addEventListener('online', () => window.location.reload()")) throw new Error('Offline session must recover automatically after the device reconnects');
 const swRegistrationUrls = [...htmlSource.matchAll(/service-worker\.js\?v=([^'"]+)/g), ...appSource.matchAll(/service-worker\.js\?v=([^'"]+)/g)].map(match => match[1]);
-if (new Set(swRegistrationUrls).size !== 1 || swRegistrationUrls[0] !== '20261213-uploaded-logo-v1') throw new Error('App and page must register the exact same service worker version URL');
+if (new Set(swRegistrationUrls).size !== 1 || swRegistrationUrls[0] !== '20261213-uploaded-logo-v2') throw new Error('App and page must register the exact same service worker version URL');
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -84,7 +84,7 @@ const server = http.createServer((req, res) => {
     buttons: [...el.querySelectorAll('.madina-update-actions button')].map(button => button.textContent.trim())
   }));
   if (updateDialog.title !== 'Mise à jour disponible !') throw new Error('Update dialog title is incorrect: ' + JSON.stringify(updateDialog));
-  if (!updateDialog.logo?.includes('icon.svg?v=20261213-uploaded-logo-v1')) throw new Error('Update dialog still points to a cached/old logo: ' + JSON.stringify(updateDialog));
+  if (!updateDialog.logo?.includes('icon.svg?v=20261213-uploaded-logo-v2')) throw new Error('Update dialog still points to a cached/old logo: ' + JSON.stringify(updateDialog));
   if (!updateDialog.buttons.includes('Mettre à jour maintenant') || !updateDialog.buttons.includes('Plus tard')) throw new Error('Update dialog actions are missing: ' + JSON.stringify(updateDialog));
   await updatePage.locator('.madina-update-now').click();
   await updatePage.waitForFunction(() => window.__postedServiceWorkerMessages?.some(message => message.type === 'SKIP_WAITING'));
