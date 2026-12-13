@@ -20,7 +20,7 @@ if (!serviceWorkerSource.includes('madina-logo.svg?v=20261213-uploaded-logo-v1')
 const currentLogoSource = fs.readFileSync(path.join(root, 'icon.svg'), 'utf8');
 const loginLogoSource = fs.readFileSync(path.join(root, 'madina-logo.svg'), 'utf8');
 if (currentLogoSource !== loginLogoSource) throw new Error('Login logo artwork differs from the current app icon');
-if (!serviceWorkerSource.includes("icon: './icon-192.png") || !serviceWorkerSource.includes("badge: './icon-192.png")) throw new Error('Push notification icon paths do not point to the existing root icon');
+if (!serviceWorkerSource.includes("icon: './icon.svg?v=20261213-uploaded-logo-v1'") || !serviceWorkerSource.includes("badge: './icon.svg?v=20261213-uploaded-logo-v1'")) throw new Error('Push notification icon paths do not point to the current uploaded logo');
 if (serviceWorkerSource.includes("./icons/icon-192.png")) throw new Error('Push notification still references a missing icons/ directory');
 if (!manifestSource.includes('android-icon-square.svg?v=20261213-uploaded-logo-v1')) throw new Error('Updated Android install icon is missing from the web manifest');
 if (!authSource.includes('Date.now() + REMEMBER_DURATION_MS')) throw new Error('Remember-me expiry should roll forward when Supabase refreshes the stored session');
