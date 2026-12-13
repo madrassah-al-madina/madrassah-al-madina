@@ -7,6 +7,12 @@ on:
   push:
     branches: [main]
     paths:
+      - 'index.html'
+      - 'style.css'
+      - 'manifest.webmanifest'
+      - 'service-worker.js'
+      - 'installation-guide.svg'
+      - 'inscription.html'
       - 'app.js'
       - 'auth.js'
       - 'school.js'
