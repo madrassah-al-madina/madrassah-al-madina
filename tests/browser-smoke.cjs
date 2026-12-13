@@ -90,7 +90,7 @@ const server = http.createServer((req, res) => {
   await updatePage.waitForFunction(() => window.__postedServiceWorkerMessages?.some(message => message.type === 'SKIP_WAITING'));
   console.log('PASS: simulated installed PWA detects a waiting update, displays the uploaded logo and sends SKIP_WAITING.');
   await updateContext.close();
-  const mainContext = await browser.newContext({ serviceWorkers: 'block' });
+  mainContext = await browser.newContext({ serviceWorkers: 'block' });
   const page = await mainContext.newPage();
   const errors = [];
   page.on('pageerror', error => { errors.push(error.stack || error.message); page.evaluate(message => { window.__smokeErrors = [...(window.__smokeErrors || []), message]; }, error.message).catch(() => {}); });
