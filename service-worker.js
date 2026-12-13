@@ -1,11 +1,11 @@
-const CACHE_NAME = 'madina-shell-v62-uploaded-logo-v2';
+const CACHE_NAME = 'madina-shell-v63-uploaded-logo-v3';
 const APP_SHELL = [
   './', './index.html', './inscription.html', './style.css', './app.js', './stories-content.js',
   './features.js', './school.js', './auth.js', './manifest.webmanifest',
-  './madina-logo.webp?v=20261213-uploaded-logo-v1',
-  './icon.svg?v=20261213-uploaded-logo-v1',
-  './android-icon-square.svg?v=20261213-uploaded-logo-v1',
-  './madina-logo.svg?v=20261213-uploaded-logo-v1', './madina-logo.webp',
+  './madina-logo.webp?v=20261213-uploaded-logo-v2',
+  './icon.svg?v=20261213-uploaded-logo-v2',
+  './android-icon-square.svg?v=20261213-uploaded-logo-v2',
+  './madina-logo.svg?v=20261213-uploaded-logo-v2', './madina-logo.webp',
   'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
   './installation-guide.svg?v=20261213-guide-logo-v1'
 ];
@@ -22,8 +22,8 @@ self.addEventListener('push', event => {
   const title = payload.title || 'Madrassah Al Madina';
   const options = {
     body: payload.body || 'Tu as une nouvelle notification.',
-    icon: './icon.svg?v=20261213-uploaded-logo-v1',
-    badge: './icon.svg?v=20261213-uploaded-logo-v1',
+    icon: './icon.svg?v=20261213-uploaded-logo-v2',
+    badge: './icon.svg?v=20261213-uploaded-logo-v2',
     data: { url: payload.url || './' },
     tag: payload.tag || 'madina-notification'
   };
