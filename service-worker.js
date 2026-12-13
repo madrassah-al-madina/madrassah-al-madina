@@ -4,7 +4,6 @@ const APP_SHELL = [
   './features.js', './school.js', './auth.js', './manifest.webmanifest',
   './apple-touch-icon.png?v=20261213-uploaded-logo-v1',
   './icon.svg?v=20261213-uploaded-logo-v1',
-  './icon-192.png?v=20261213-uploaded-logo-v1',
   './android-icon-square.svg?v=20261213-uploaded-logo-v1',
   './madina-logo.svg?v=20261213-uploaded-logo-v1', './madina-logo.webp',
   'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
