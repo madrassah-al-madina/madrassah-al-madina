@@ -1,14 +1,14 @@
-const CACHE_NAME = 'madina-shell-v61-uploaded-logo-v1';
+const CACHE_NAME = 'madina-shell-v62-uploaded-logo-v2';
 const APP_SHELL = [
   './', './index.html', './inscription.html', './style.css', './app.js', './stories-content.js',
   './features.js', './school.js', './auth.js', './manifest.webmanifest',
-  './apple-touch-icon.png?v=20261209-icon-v3',
-  './icon.svg?v=20261209-icon-v3',
-  './icon-192.png?v=20261201-pwa-install-v2',
-  './android-icon-square.svg?v=20261209-icon-v3',
-  './madina-logo.svg?v=20261212-logo-v3', './madina-logo.webp',
+  './apple-touch-icon.png?v=20261213-uploaded-logo-v1',
+  './icon.svg?v=20261213-uploaded-logo-v1',
+  './icon-192.png?v=20261213-uploaded-logo-v1',
+  './android-icon-square.svg?v=20261213-uploaded-logo-v1',
+  './madina-logo.svg?v=20261213-uploaded-logo-v1', './madina-logo.webp',
   'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
-  './installation-guide.svg?v=20261205-samsung-guide-v1'
+  './installation-guide.svg?v=20261213-guide-logo-v1'
 ];
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
@@ -23,8 +23,8 @@ self.addEventListener('push', event => {
   const title = payload.title || 'Madrassah Al Madina';
   const options = {
     body: payload.body || 'Tu as une nouvelle notification.',
-    icon: './icon-192.png?v=20261201-pwa-install-v2',
-    badge: './icon-192.png?v=20261201-pwa-install-v2',
+    icon: './icon.svg?v=20261213-uploaded-logo-v1',
+    badge: './icon.svg?v=20261213-uploaded-logo-v1',
     data: { url: payload.url || './' },
     tag: payload.tag || 'madina-notification'
   };
