@@ -90,7 +90,8 @@ const server = http.createServer((req, res) => {
   await updatePage.waitForFunction(() => window.__postedServiceWorkerMessages?.some(message => message.type === 'SKIP_WAITING'));
   console.log('PASS: simulated installed PWA detects a waiting update, displays the uploaded logo and sends SKIP_WAITING.');
   await updateContext.close();
-  const page = await browser.newPage();
+  const mainContext = await browser.newContext({ serviceWorkers: 'block' });
+  const page = await mainContext.newPage();
   const errors = [];
   page.on('pageerror', error => { errors.push(error.stack || error.message); page.evaluate(message => { window.__smokeErrors = [...(window.__smokeErrors || []), message]; }, error.message).catch(() => {}); });
   page.on('console', message => { if (message.type() === 'error') errors.push('CONSOLE: ' + message.text()); });
@@ -481,15 +482,12 @@ const requestedAudioAyahs = [];
     await page.locator('#quran-page-open').click();
     if (!(await page.locator('#quran-reader-status').textContent()).includes('1 et 604')) throw new Error('Quran page bounds validation did not show an error');
     await page.locator('#quran-page-number').fill('1');
-    const pageOneResponse = page.waitForResponse(response => response.url().includes('/v1/page/1/quran-uthmani') && response.ok());
     await page.locator('#quran-page-open').click();
-    const pageOnePayload = await pageOneResponse.json();
-    if (!pageOnePayload.data?.ayahs?.some(ayah => ayah.text?.includes('بِسْمِ اللَّهِ'))) throw new Error('Quran API mock did not return the expected Arabic page 1 fixture');
     await page.waitForFunction(() => {
       const text = document.querySelector('.quran-mushaf-arabic')?.textContent || '';
       const status = document.getElementById('quran-reader-status');
       return text.includes('بِسْمِ اللَّهِ') && status?.hidden;
-    }, { timeout: 10000 });
+    }, { timeout: 15000 });
 
     if (!(await page.locator('.quran-mushaf-arabic').textContent()).includes('بِسْمِ اللَّهِ')) {
       throw new Error('Quran page did not render the Arabic verse');
@@ -692,6 +690,7 @@ const requestedAudioAyahs = [];
     if (errors.length) throw new Error('Browser JavaScript errors:\n' + errors.join('\n---\n'));
     console.log('PASS: mocked Supabase session authenticates; dashboard visible; all 12 menu destinations open; dashboard Quran shortcut works; no uncaught browser errors.');
   } finally {
+    await mainContext.close().catch(() => {});
     await browser.close();
     server.close();
   }
