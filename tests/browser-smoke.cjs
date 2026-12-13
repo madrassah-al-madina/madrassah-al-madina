@@ -15,14 +15,14 @@ const appSource = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 
 if (!fs.existsSync(path.join(root, 'madina-logo.svg'))) throw new Error('Official Madrassah logo asset is missing');
 if (!authSource.includes('madina-logo.svg') || !authSource.includes('class="auth-logo"')) throw new Error('Real Madrassah logo is not displayed on the login screen');
-if (!authSource.includes('madina-logo.svg?v=20261212-logo-v3') || authSource.includes('20261205-logo-v1')) throw new Error('Login and maintenance screens still reference the legacy logo cache');
-if (!serviceWorkerSource.includes('madina-logo.svg?v=20261212-logo-v3')) throw new Error('Current login logo is missing from the PWA shell cache');
+if (!authSource.includes('madina-logo.svg?v=20261213-uploaded-logo-v1') || authSource.includes('20261205-logo-v1')) throw new Error('Login and maintenance screens still reference the legacy logo cache');
+if (!serviceWorkerSource.includes('madina-logo.svg?v=20261213-uploaded-logo-v1')) throw new Error('Current login logo is missing from the PWA shell cache');
 const currentLogoSource = fs.readFileSync(path.join(root, 'icon.svg'), 'utf8');
 const loginLogoSource = fs.readFileSync(path.join(root, 'madina-logo.svg'), 'utf8');
 if (currentLogoSource !== loginLogoSource) throw new Error('Login logo artwork differs from the current app icon');
 if (!serviceWorkerSource.includes("icon: './icon-192.png") || !serviceWorkerSource.includes("badge: './icon-192.png")) throw new Error('Push notification icon paths do not point to the existing root icon');
 if (serviceWorkerSource.includes("./icons/icon-192.png")) throw new Error('Push notification still references a missing icons/ directory');
-if (!manifestSource.includes('android-icon-square.svg?v=20261209-icon-v3')) throw new Error('Updated Android install icon is missing from the web manifest');
+if (!manifestSource.includes('android-icon-square.svg?v=20261213-uploaded-logo-v1')) throw new Error('Updated Android install icon is missing from the web manifest');
 if (!authSource.includes('Date.now() + REMEMBER_DURATION_MS')) throw new Error('Remember-me expiry should roll forward when Supabase refreshes the stored session');
 const kalimaBlock = appSource.slice(appSource.indexOf('Les six Kalimas'), appSource.indexOf('data-dua-panel="asma"'));
 if ((kalimaBlock.match(/Prononciation en français/g) || []).length !== 6) throw new Error('Each of the six Kalimas must have French-friendly pronunciation');
@@ -31,7 +31,7 @@ if (!authSource.includes('function tryOfflineBoot()') || !authSource.includes('i
 if (!authSource.includes("storage.getItem(AUTH_STORAGE_KEY)") || !authSource.includes("restoreOfflineProfile(user)")) throw new Error('Offline startup does not validate and restore the locally cached account profile');
 if (!authSource.includes("addEventListener('online', () => window.location.reload()")) throw new Error('Offline session must recover automatically after the device reconnects');
 const swRegistrationUrls = [...htmlSource.matchAll(/service-worker\.js\?v=([^'"]+)/g), ...appSource.matchAll(/service-worker\.js\?v=([^'"]+)/g)].map(match => match[1]);
-if (new Set(swRegistrationUrls).size !== 1 || swRegistrationUrls[0] !== '20261212-logo-refresh-v3') throw new Error('App and page must register the exact same service worker version URL');
+if (new Set(swRegistrationUrls).size !== 1 || swRegistrationUrls[0] !== '20261213-uploaded-logo-v1') throw new Error('App and page must register the exact same service worker version URL');
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -81,11 +81,11 @@ const server = http.createServer((req, res) => {
     buttons: [...el.querySelectorAll('.madina-update-actions button')].map(button => button.textContent.trim())
   }));
   if (updateDialog.title !== 'Mise à jour disponible !') throw new Error('Update dialog title is incorrect: ' + JSON.stringify(updateDialog));
-  if (!updateDialog.logo?.includes('icon.svg?v=20261209-icon-v3')) throw new Error('Update dialog still points to a cached/old logo: ' + JSON.stringify(updateDialog));
+  if (!updateDialog.logo?.includes('icon.svg?v=20261213-uploaded-logo-v1')) throw new Error('Update dialog still points to a cached/old logo: ' + JSON.stringify(updateDialog));
   if (!updateDialog.buttons.includes('Mettre à jour maintenant') || !updateDialog.buttons.includes('Plus tard')) throw new Error('Update dialog actions are missing: ' + JSON.stringify(updateDialog));
   await updatePage.locator('.madina-update-now').click();
   await updatePage.waitForFunction(() => window.__postedServiceWorkerMessages?.some(message => message.type === 'SKIP_WAITING'));
-  console.log('PASS: simulated installed PWA detects a waiting update, displays the v3 logo and sends SKIP_WAITING.');
+  console.log('PASS: simulated installed PWA detects a waiting update, displays the uploaded logo and sends SKIP_WAITING.');
   await updateContext.close();
   const page = await browser.newPage();
   const errors = [];
@@ -145,8 +145,8 @@ const requestedAudioAyahs = [];
       data = { number:Number(parts[2]), audio:'https://audio.test/ayah.mp3' };
     } else if (url.pathname.endsWith('/surah')) {
       data = Array.from({length:114}, (_,i)=>({number:i+1,englishName:'Surah '+(i+1),name:'سورة',numberOfAyahs:7,revelationType:'Meccan'}));
-    } else if (parts[1] === 'page') {
-      const edition = parts[3];
+    } else if (url.pathname.includes('/page/')) {
+      const edition = parts.at(-1);
       data = { number:Number(parts[2]), ayahs:[{
         number:1, numberInSurah:1, text:edition==='quran-uthmani'?'بِسْمِ اللَّهِ':'Au nom d’Allah',
         surah:{number:1,englishName:'Surah 1'}
@@ -480,8 +480,13 @@ const requestedAudioAyahs = [];
     await page.locator('#quran-page-number').fill('1');
     const pageOneResponse = page.waitForResponse(response => response.url().includes('/v1/page/1/quran-uthmani') && response.ok());
     await page.locator('#quran-page-open').click();
-    await pageOneResponse;
-    await page.waitForFunction(() => !!document.querySelector('.quran-mushaf-arabic')?.textContent.includes('بِسْمِ اللَّهِ'));
+    const pageOnePayload = await pageOneResponse.json();
+    if (!pageOnePayload.data?.ayahs?.some(ayah => ayah.text?.includes('بِسْمِ اللَّهِ'))) throw new Error('Quran API mock did not return the expected Arabic page 1 fixture');
+    await page.waitForFunction(() => {
+      const text = document.querySelector('.quran-mushaf-arabic')?.textContent || '';
+      const status = document.getElementById('quran-reader-status');
+      return text.includes('بِسْمِ اللَّهِ') && status?.hidden;
+    }, { timeout: 10000 });
 
     if (!(await page.locator('.quran-mushaf-arabic').textContent()).includes('بِسْمِ اللَّهِ')) {
       throw new Error('Quran page did not render the Arabic verse');
