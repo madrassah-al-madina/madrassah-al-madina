@@ -153,29 +153,45 @@ function wireClass1(){
 }
 async function refreshInstalledApp(button,status){
  if(button.disabled)return;
- button.disabled=true;button.textContent='⏳ Vérification…';
+ button.disabled=true;button.textContent='⏳ Installation…';
  if(!navigator.onLine){
-  status.textContent='Une connexion Internet est nécessaire pour rechercher une mise à jour. Les fichiers déjà enregistrés restent disponibles hors connexion.';
+  status.textContent='Une connexion Internet est nécessaire pour installer la mise à jour.';
   button.disabled=false;button.textContent='↻ Réessayer la mise à jour';return;
  }
- status.textContent='Recherche de la dernière version…';
  try{
   if(!('serviceWorker' in navigator))throw new Error('service_worker_unavailable');
   let registration=await navigator.serviceWorker.getRegistration('./');
-  if(!registration)registration=await navigator.serviceWorker.register('./service-worker.js?v=20261218-prayer-notifications-v1',{scope:'./',updateViaCache:'none'});
+  if(!registration)registration=await navigator.serviceWorker.register('./service-worker.js?v=20261217-fix-newline-cache-v2',{scope:'./',updateViaCache:'none'});
   await registration.update();
   if(registration.waiting&&navigator.serviceWorker.controller){
-   status.textContent='Une nouvelle version est prête. Utilise la fenêtre de mise à jour ou recharge la page pour l’installer.';
-   button.textContent='✓ Mise à jour disponible';
-   button.disabled=false;
+   status.textContent='Nouvelle version trouvée. Installation et redémarrage…';
+   navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
+   registration.waiting.postMessage({type:'SKIP_WAITING'});
    return;
   }
-  status.textContent='Vérification terminée. Tu disposes déjà de la dernière version disponible.';
-  button.textContent='✓ Application à jour';
-  button.disabled=false;
+  if(registration.installing){
+   status.textContent='Téléchargement de la mise à jour…';
+   const worker=registration.installing;
+   await new Promise((resolve,reject)=>{
+    const timeout=setTimeout(()=>reject(new Error('update_timeout')),30000);
+    worker.addEventListener('statechange',()=>{
+     if(worker.state==='installed'){
+      clearTimeout(timeout);
+      if(registration.waiting&&navigator.serviceWorker.controller){
+       navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
+       registration.waiting.postMessage({type:'SKIP_WAITING'});
+      }else resolve();
+     }else if(worker.state==='redundant'){clearTimeout(timeout);reject(new Error('update_redundant'));}
+    });
+   });
+   return;
+  }
+  status.textContent='Aucune nouvelle version détectée. Recharge l’application pour actualiser son affichage.';
+  button.disabled=false;button.textContent='↻ Recharger l’application';
+  button.onclick=()=>location.reload();
  }catch(error){
-  console.error('[Madrassah] Actualisation manuelle impossible',error);
-  status.textContent='La recherche de mise à jour a échoué. Vérifie ta connexion puis réessaie. Les contenus déjà enregistrés ne sont pas supprimés.';
+  console.error('[Madrassah] Installation de la mise à jour impossible',error);
+  status.textContent='La mise à jour n’a pas pu être installée. Vérifie ta connexion puis réessaie.';
   button.disabled=false;button.textContent='↻ Réessayer la mise à jour';
  }
 }
@@ -197,7 +213,7 @@ function wireRamadanGlobalTheme(){
  }).catch(()=>{const label=document.getElementById('ramadan-global-countdown');if(label)label.textContent='Calendrier de Ramadan indisponible pour le moment.';});
 }
 function wireAsmaSearch(){const search=document.getElementById('asma-search'),grid=document.getElementById('asma-grid');if(!search||!grid||search.dataset.ready)return;search.dataset.ready='1';search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase('fr');grid.querySelectorAll('.asma-item').forEach(item=>{item.hidden=!item.textContent.toLocaleLowerCase('fr').includes(q);});});}
-function wireNotificationSettings(){const status=document.getElementById('notification-permission-status'),enable=document.getElementById('enable-phone-notifications'),test=document.getElementById('test-phone-notification');if(!status||!enable||!test)return;const supported='Notification'in window&&'serviceWorker'in navigator;const update=()=>{if(!supported){status.textContent='Les notifications ne sont pas prises en charge par ce navigateur ou cet appareil.';enable.disabled=true;test.disabled=true;return;}status.textContent=Notification.permission==='granted'?'Notifications autorisées sur cet appareil.':Notification.permission==='denied'?'Notifications bloquées. Modifie l’autorisation dans les réglages du navigateur.':'Autorisation non encore accordée.';test.disabled=Notification.permission!=='granted';enable.disabled=Notification.permission==='granted';};update();enable.addEventListener('click',async()=>{if(!supported)return;try{const permission=await Notification.requestPermission();if(permission==='granted'){const reg=await navigator.serviceWorker.register('./service-worker.js?v=20261218-prayer-notifications-v1',{scope:'./'});await reg.update().catch(()=>{});status.textContent='Autorisation activée et conservée sur cet appareil. Tu peux envoyer une notification test.';}else{status.textContent=permission==='denied'?'Autorisation refusée. Active-la dans les réglages du navigateur.':'Autorisation non accordée.';}}catch(e){status.textContent='Impossible d’activer les notifications sur cet appareil.';}update();});test.addEventListener('click',async()=>{if(!supported||Notification.permission!=='granted')return;try{const reg=await navigator.serviceWorker.ready;await reg.showNotification('Madrassah Al Madina',{body:'Les notifications fonctionnent sur cet appareil.',icon:'./icon.svg?v=20261213-uploaded-logo-v2',tag:'madina-test-notification'});status.textContent='Notification test envoyée.';}catch(e){status.textContent='La notification test n’a pas pu être affichée.';}});}
+function wireNotificationSettings(){const status=document.getElementById('notification-permission-status'),enable=document.getElementById('enable-phone-notifications'),test=document.getElementById('test-phone-notification');if(!status||!enable||!test)return;const supported='Notification'in window&&'serviceWorker'in navigator;const update=()=>{if(!supported){status.textContent='Les notifications ne sont pas prises en charge par ce navigateur ou cet appareil.';enable.disabled=true;test.disabled=true;return;}status.textContent=Notification.permission==='granted'?'Notifications autorisées sur cet appareil.':Notification.permission==='denied'?'Notifications bloquées. Modifie l’autorisation dans les réglages du navigateur.':'Autorisation non encore accordée.';test.disabled=Notification.permission!=='granted';enable.disabled=Notification.permission==='granted';};update();enable.addEventListener('click',async()=>{if(!supported)return;try{const permission=await Notification.requestPermission();if(permission==='granted'){const reg=await navigator.serviceWorker.register('./service-worker.js?v=20261217-fix-newline-cache-v2',{scope:'./'});await reg.update().catch(()=>{});status.textContent='Autorisation activée et conservée sur cet appareil. Tu peux envoyer une notification test.';}else{status.textContent=permission==='denied'?'Autorisation refusée. Active-la dans les réglages du navigateur.':'Autorisation non accordée.';}}catch(e){status.textContent='Impossible d’activer les notifications sur cet appareil.';}update();});test.addEventListener('click',async()=>{if(!supported||Notification.permission!=='granted')return;try{const reg=await navigator.serviceWorker.ready;await reg.showNotification('Madrassah Al Madina',{body:'Les notifications fonctionnent sur cet appareil.',icon:'./icon.svg?v=20261213-uploaded-logo-v2',tag:'madina-test-notification'});status.textContent='Notification test envoyée.';}catch(e){status.textContent='La notification test n’a pas pu être affichée.';}});}
 const restaurantDirectory=[
 {region:"Nord",cities:["Saint-Denis","Sainte-Clotilde","Sainte-Marie","Sainte-Suzanne"]},
 {region:"Ouest",cities:["Le Port","La Possession","Saint-Paul","Saint-Leu"]},
