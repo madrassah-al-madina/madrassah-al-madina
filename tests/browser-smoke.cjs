@@ -14,8 +14,8 @@ const manifestSource = fs.readFileSync(path.join(root, 'manifest.webmanifest'), 
 const appSource = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 
 if (!fs.existsSync(path.join(root, 'madina-logo.svg'))) throw new Error('Official Madrassah logo asset is missing');
-if (!authSource.includes('madina-logo.svg') || !authSource.includes('class="auth-logo"')) throw new Error('Real Madrassah logo is not displayed on the login screen');
-if (!authSource.includes('madina-logo.svg?v=20261213-uploaded-logo-v2') || authSource.includes('20261205-logo-v1')) throw new Error('Login and maintenance screens still reference the legacy logo cache');
+if (!authSource.includes('madina-logo.webp?v=20261213-uploaded-logo-v2') || !authSource.includes('class="auth-logo"')) throw new Error('Login screen must load the uploaded WebP logo directly');
+if (!authSource.includes('madina-logo.webp?v=20261213-uploaded-logo-v2') || authSource.includes('20261205-logo-v1')) throw new Error('Login and maintenance screens still reference the legacy logo cache');
 if (!appSource.includes('madina-logo.svg?v=20261213-uploaded-logo-v2') || !appSource.includes('installation-guide.svg?v=20261213-guide-logo-v1')) throw new Error('Install page does not use the uploaded logo and current guide');
 if (!appSource.includes("icon:'./icon.svg?v=20261213-uploaded-logo-v2'")) throw new Error('Test notification does not use the uploaded logo');
 if (!serviceWorkerSource.includes("'./madina-logo.webp'")) throw new Error('Uploaded logo image is not pre-cached for offline use');
