@@ -23,8 +23,8 @@ assert(manifest.icons.every(item => item.src === 'android-icon-square.svg?v=2026
 assert(html.includes('icon.svg?v=20261213-uploaded-logo-v2'), 'Browser tab/app icon is not cache-busted to the current logo');
 assert(html.includes('rel="apple-touch-icon"') && html.includes('madina-logo.webp?v=20261213-uploaded-logo-v2'), 'iPhone home-screen icon does not use the uploaded logo');
 assert(html.includes('madina-update-overlay'), 'Update dialog markup is missing');
-assert(html.includes('service-worker.js?v=20261213-uploaded-logo-v2'), 'Page service worker URL is not refreshed');
-assert(sw.includes('madina-shell-v63-uploaded-logo-v3') && sw.includes('madina-logo.svg?v=20261213-uploaded-logo-v2'), 'PWA cache does not include the current logo');
+assert(html.includes('service-worker.js?v=20261217-quran-offline-fonts-v1'), 'Page service worker URL is not refreshed');
+assert(sw.includes('madina-shell-v64-quran-offline-fonts-v1') && sw.includes('madina-logo.svg?v=20261213-uploaded-logo-v2'), 'PWA cache does not include the current logo');
 
 const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.svg':'image/svg+xml', '.webmanifest':'application/manifest+json', '.png':'image/png', '.webp':'image/webp' };
 const server = http.createServer((req, res) => {
