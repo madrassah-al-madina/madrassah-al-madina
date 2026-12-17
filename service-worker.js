@@ -1,4 +1,4 @@
-const CACHE_NAME = 'madina-shell-v65-prayer-notifications-v1';
+const CACHE_NAME = 'madina-shell-v66-fix-newline-cache-v2';
 const APP_SHELL = [
   './', './index.html', './inscription.html', './style.css', './app.js', './stories-content.js',
   './features.js', './school.js', './auth.js', './manifest.webmanifest',
