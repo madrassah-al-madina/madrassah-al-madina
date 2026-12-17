@@ -17,14 +17,14 @@ assert(guide.includes('madina-logo.webp'), 'Installation guide does not use the 
 function assert(condition, message) { if (!condition) throw new Error(message); }
 assert(icon === loginLogo, 'Login logo and app icon artwork are not identical');
 assert(icon.includes('madina-logo.webp'), 'Exact uploaded logo is not referenced by app icon');
-assert(auth.includes('madina-logo.svg?v=20261213-uploaded-logo-v2'), 'Login/maintenance screen is not using the current logo URL');
+assert(auth.includes('madina-logo.webp?v=20261213-uploaded-logo-v2'), 'Login/maintenance screen is not loading the uploaded WebP logo directly');
 assert(!auth.includes('20261205-logo-v1'), 'Legacy logo cache URL remains in auth.js');
 assert(manifest.icons.every(item => item.src === 'android-icon-square.svg?v=20261213-uploaded-logo-v2'), 'Android manifest icons are not on the current logo version');
 assert(html.includes('icon.svg?v=20261213-uploaded-logo-v2'), 'Browser tab/app icon is not cache-busted to the current logo');
 assert(html.includes('rel="apple-touch-icon"') && html.includes('madina-logo.webp?v=20261213-uploaded-logo-v2'), 'iPhone home-screen icon does not use the uploaded logo');
 assert(html.includes('madina-update-overlay'), 'Update dialog markup is missing');
 assert(html.includes('service-worker.js?v=20261217-quran-offline-fonts-v1'), 'Page service worker URL is not refreshed');
-assert(sw.includes('madina-shell-v64-quran-offline-fonts-v1') && sw.includes('madina-logo.svg?v=20261213-uploaded-logo-v2'), 'PWA cache does not include the current logo');
+assert(sw.includes('madina-shell-v64-quran-offline-fonts-v1') && sw.includes('madina-logo.svg?v=20261213-uploaded-logo-v2') && sw.includes('madina-logo.webp?v=20261213-uploaded-logo-v2'), 'PWA cache does not include the current login logo');
 
 const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.svg':'image/svg+xml', '.webmanifest':'application/manifest+json', '.png':'image/png', '.webp':'image/webp' };
 const server = http.createServer((req, res) => {
