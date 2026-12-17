@@ -32,7 +32,7 @@ jobs:
       MADINA_TEST_URL: https://madrassah-al-madina.github.io/madrassah-al-madina/
       MADINA_TEST_ACCOUNTS_JSON: ${{ secrets.MADINA_TEST_ACCOUNTS_JSON }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
