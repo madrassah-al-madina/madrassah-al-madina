@@ -1,4 +1,4 @@
-const CACHE_NAME = 'madina-shell-v63-uploaded-logo-v3';
+const CACHE_NAME = 'madina-shell-v64-quran-offline-fonts-v1';
 const APP_SHELL = [
   './', './index.html', './inscription.html', './style.css', './app.js', './stories-content.js',
   './features.js', './school.js', './auth.js', './manifest.webmanifest',
@@ -7,7 +7,8 @@ const APP_SHELL = [
   './android-icon-square.svg?v=20261213-uploaded-logo-v2',
   './madina-logo.svg?v=20261213-uploaded-logo-v2', './madina-logo.webp',
   'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
-  './installation-guide.svg?v=20261213-guide-logo-v1'
+  './installation-guide.svg?v=20261213-guide-logo-v1',
+  'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap'
 ];
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
@@ -64,25 +65,38 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET') return;
 
-  // Textes du Coran et traductions : cache utilisable hors connexion après une première lecture.
-  if (url.hostname === 'api.alquran.cloud' && url.pathname.startsWith('/v1/')) {
+  // Polices : mise en cache pour conserver l'affichage hors connexion après le premier chargement.
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(request);
-      const refresh = fetch(request).then(response => {
-        if (response && response.ok) cache.put(request, response.clone()).catch(() => {});
-        return response;
-      }).catch(() => null);
-      if (cached) {
-        event.waitUntil(refresh.then(() => {}));
-        return cached;
-      }
-      return (await refresh) || Response.error();
+      if (cached) return cached;
+      const response = await fetch(request);
+      if (response && response.ok) await cache.put(request, response.clone());
+      return response;
     })());
     return;
   }
 
-  // Les récitations audio déjà écoutées restent disponibles hors connexion si le navigateur les a mises en cache.
+  // Textes du Coran et traductions : servir la copie locale hors connexion et enregistrer complètement les nouvelles réponses.
+  if (url.hostname === 'api.alquran.cloud' && url.pathname.startsWith('/v1/')) {
+    const cachePromise = caches.open(CACHE_NAME);
+    const refreshPromise = cachePromise.then(async cache => {
+      const response = await fetch(request);
+      if (response && response.ok) await cache.put(request, response.clone());
+      return response;
+    }).catch(() => null);
+    event.waitUntil(refreshPromise.then(() => {}));
+    event.respondWith((async () => {
+      const cache = await cachePromise;
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      return (await refreshPromise) || Response.error();
+    })());
+    return;
+  }
+
+  // Les récitations audio déjà écoutées restent disponibles hors connexion.
   if (url.hostname.endsWith('islamic.network') && url.pathname.includes('/quran/audio/')) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
@@ -90,9 +104,7 @@ self.addEventListener('fetch', event => {
       if (cached) return cached;
       try {
         const response = await fetch(request);
-        if (response && (response.ok || response.type === 'opaque')) {
-          await cache.put(request, response.clone());
-        }
+        if (response && (response.ok || response.type === 'opaque')) await cache.put(request, response.clone());
         return response;
       } catch (_) {
         return Response.error();
