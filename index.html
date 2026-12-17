@@ -62,7 +62,7 @@
     });
     const checkUpdate = async () => {
       try {
-        if(!registrationPromise) registrationPromise=navigator.serviceWorker.register('./service-worker.js?v=20261218-prayer-notifications-v1',{scope:'./',updateViaCache:'none'});
+        if(!registrationPromise) registrationPromise=navigator.serviceWorker.register('./service-worker.js?v=20261217-fix-newline-cache-v2',{scope:'./',updateViaCache:'none'});
         const registration=await registrationPromise;
         if(registration.waiting) promptUpdate(registration);
         registration.addEventListener('updatefound',() => {
@@ -116,7 +116,7 @@
         try{
           const permission=await Notification.requestPermission();
           if(permission==='granted'){
-            const reg=await navigator.serviceWorker.register('./service-worker.js?v=20261218-prayer-notifications-v1',{scope:'./'});
+            const reg=await navigator.serviceWorker.register('./service-worker.js?v=20261217-fix-newline-cache-v2',{scope:'./'});
             await reg.update().catch(()=>{});
             localStorage.setItem(KEY,'1');overlay.remove();
           }else{
