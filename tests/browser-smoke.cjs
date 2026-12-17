@@ -39,7 +39,7 @@ if (!authSource.includes('function tryOfflineBoot()') || !authSource.includes('i
 if (!authSource.includes("storage.getItem(AUTH_STORAGE_KEY)") || !authSource.includes("restoreOfflineProfile(user)")) throw new Error('Offline startup does not validate and restore the locally cached account profile');
 if (!authSource.includes("addEventListener('online', () => window.location.reload()")) throw new Error('Offline session must recover automatically after the device reconnects');
 const swRegistrationUrls = [...htmlSource.matchAll(/service-worker\.js\?v=([^'"]+)/g), ...appSource.matchAll(/service-worker\.js\?v=([^'"]+)/g)].map(match => match[1]);
-if (new Set(swRegistrationUrls).size !== 1 || swRegistrationUrls[0] !== '20261217-quran-offline-fonts-v1') throw new Error('App and page must register the exact same service worker version URL');
+if (new Set(swRegistrationUrls).size !== 1 || swRegistrationUrls[0] !== '20261217-fix-newline-cache-v2') throw new Error('App and page must register the exact same service worker version URL');
 if (!htmlSource.includes('fonts.googleapis.com/css2') || !serviceWorkerSource.includes('fonts.gstatic.com') || !serviceWorkerSource.includes('fonts.googleapis.com')) throw new Error('Arabic and Latin fonts must be loaded and cached for offline use');
 if (!serviceWorkerSource.includes('await cache.put(request, response.clone())')) throw new Error('Quran API responses must be fully cached before they are returned');
 if (!appSource.includes('attempt<3') || !appSource.includes('Réessayer')) throw new Error('Quran reader must retry temporary API failures');
