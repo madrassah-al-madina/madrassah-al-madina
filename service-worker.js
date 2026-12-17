@@ -1,4 +1,4 @@
-const CACHE_NAME = 'madina-shell-v64-quran-offline-fonts-v1';
+const CACHE_NAME = 'madina-shell-v65-prayer-notifications-v1';
 const APP_SHELL = [
   './', './index.html', './inscription.html', './style.css', './app.js', './stories-content.js',
   './features.js', './school.js', './auth.js', './manifest.webmanifest',
