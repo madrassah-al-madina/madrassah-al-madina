@@ -12,6 +12,11 @@ if (!serviceWorkerSource.includes("fetch(request).then(async response =>")) thro
 const authSource = fs.readFileSync(path.join(root, 'auth.js'), 'utf8');
 const manifestSource = fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8');
 const appSource = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+const permissionPrompt = htmlSource.slice(htmlSource.indexOf("const KEY='madina-permissions-prompt-dismissed-v2'"), htmlSource.indexOf('</script>', htmlSource.indexOf("const KEY='madina-permissions-prompt-dismissed-v2'")));
+if (!permissionPrompt.includes("localStorage.getItem(KEY)") || !permissionPrompt.includes("localStorage.setItem(KEY,'1')")) throw new Error('Permission prompt dismissal must persist across visits');
+if (permissionPrompt.includes("navigator.geolocation.getCurrentPosition")) throw new Error('Location permission must only be requested by a feature that needs it');
+if (!permissionPrompt.includes("Notification.requestPermission()")) throw new Error('Notification permission request is missing');
+
 
 if (!fs.existsSync(path.join(root, 'madina-logo.svg'))) throw new Error('Official Madrassah logo asset is missing');
 if (!authSource.includes('madina-logo.webp?v=20261213-uploaded-logo-v2') || !authSource.includes('class="auth-logo"')) throw new Error('Login screen must load the uploaded WebP logo directly');
