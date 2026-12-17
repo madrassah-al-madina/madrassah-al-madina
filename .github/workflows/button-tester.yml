@@ -18,6 +18,7 @@ on:
       - 'school.js'
       - 'features.js'
       - 'tests/button-tester.mjs'
+      - 'tests/logo-update-smoke.cjs'
       - '.github/workflows/button-tester.yml'
 
 permissions:
@@ -39,6 +40,8 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
+      - name: Vérifier la mise à jour PWA dans Chromium
+        run: node tests/logo-update-smoke.cjs
       - name: Lancer le bot testeur
         run: npm run test:buttons
       - name: Publier le rapport
