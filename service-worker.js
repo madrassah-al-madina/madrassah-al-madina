@@ -123,10 +123,10 @@ self.addEventListener('fetch', event => {
   if (url.pathname.includes('/rest/') || url.pathname.includes('/auth/') || url.pathname.includes('/functions/')) return;
   // Toujours demander les fichiers de l'application au serveur en premier :
   // cela évite de servir une ancienne version après une longue absence.
-  event.respondWith(fetch(request).then(response => {
+  event.respondWith(fetch(request).then(async response => {
     if (response && response.ok) {
       const copy = response.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
+      await caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
     }
     return response;
   }).catch(async () => {
