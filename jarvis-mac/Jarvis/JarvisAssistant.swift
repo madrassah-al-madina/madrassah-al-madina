@@ -2,6 +2,7 @@ import Foundation
 import AVFoundation
 import Speech
 import AppKit
+import Combine
 
 @MainActor
 final class JarvisAssistant: ObservableObject {
@@ -27,7 +28,7 @@ final class JarvisAssistant: ObservableObject {
                     self.status = "Autorisez la reconnaissance vocale dans Réglages Système."
                     return
                 }
-                AVAudioApplication.requestRecordPermission { granted in
+                AVCaptureDevice.requestAccess(for: .audio) { granted in
                     DispatchQueue.main.async {
                         guard granted else {
                             self.status = "Autorisez le microphone dans Réglages Système."
@@ -57,10 +58,6 @@ final class JarvisAssistant: ObservableObject {
             return
         }
         do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.record, mode: .measurement, options: .duckOthers)
-            try session.setActive(true)
-
             let req = SFSpeechAudioBufferRecognitionRequest()
             req.shouldReportPartialResults = true
             if recognizer.supportsOnDeviceRecognition {
