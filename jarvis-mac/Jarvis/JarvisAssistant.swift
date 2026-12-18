@@ -115,54 +115,64 @@ final class JarvisAssistant: ObservableObject {
 
     private func processRecognizedText(_ text: String, isFinal: Bool) {
         transcript = text
-        let normalized = text.lowercased()
-        if !wakeWordSeen {
-            if normalized.contains("jarvis") {
+        let normalized = normalize(text)
+        if normalized.contains("jarvis") {
+            let afterWake = normalized.replacingOccurrences(of: "jarvis", with: "")
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            if afterWake.isEmpty {
                 wakeWordSeen = true
-                let afterWake = normalized.components(separatedBy: "jarvis").last ?? ""
-                if afterWake.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    speak(selectedLanguage == "English" ? "I'm listening." : "Je vous écoute.")
-                    status = selectedLanguage == "English" ? "Wake word detected." : "Mot de réveil détecté."
-                } else {
-                    handleCommand(afterWake)
-                }
+                speak(selectedLanguage == "English" ? "I'm listening." : "Je vous écoute.")
+                status = selectedLanguage == "English" ? "Wake word detected. Say your command." : "Mot de réveil détecté. Dites votre commande."
+            } else {
+                wakeWordSeen = false
+                handleCommand(afterWake)
             }
-        } else if isFinal {
+        } else if wakeWordSeen && isFinal {
+            wakeWordSeen = false
             handleCommand(normalized)
         }
-        if isFinal { wakeWordSeen = false }
     }
 
     func handleTypedCommand(_ command: String) {
-        handleCommand(command.lowercased())
+        handleCommand(normalize(command))
+    }
+
+    private func normalize(_ value: String) -> String {
+        value.lowercased()
+            .folding(options: [.diacriticInsensitive, .widthInsensitive], locale: Locale(identifier: "fr_FR"))
+            .replacingOccurrences(of: "[^a-z0-9 ]", with: " ", options: .regularExpression)
+            .replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private func handleCommand(_ raw: String) {
-        let command = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        let command = normalize(raw)
         guard !command.isEmpty else { return }
         let english = selectedLanguage == "English"
 
-        if command.contains("ouvre safari") || command.contains("open safari") || command == "safari" {
+        if command.contains("safari") && (command.contains("ouvre") || command.contains("open") || command == "safari" || command.contains("lance")) {
             NSWorkspace.shared.launchApplication("Safari")
             speak(english ? "Opening Safari." : "J'ouvre Safari.")
-        } else if command.contains("ouvre finder") || command.contains("open finder") || command == "finder" {
+        } else if command.contains("finder") && (command.contains("ouvre") || command.contains("open") || command == "finder" || command.contains("lance")) {
             NSWorkspace.shared.launchApplication("Finder")
             speak(english ? "Opening Finder." : "J'ouvre le Finder.")
-        } else if command.contains("ouvre discord") || command.contains("open discord") || command == "discord" {
+        } else if command.contains("discord") && (command.contains("ouvre") || command.contains("open") || command == "discord" || command.contains("lance")) {
             NSWorkspace.shared.launchApplication("Discord")
             speak(english ? "Opening Discord." : "J'ouvre Discord.")
-        } else if command.contains("quelle heure") || command.contains("donne l'heure") || command.contains("what time") {
+        } else if command.contains("heure") || command.contains("quelle heure") || command.contains("donne l heure") || command.contains("time") || command.contains("clock") {
             let formatter = DateFormatter()
             formatter.locale = Locale(identifier: english ? "en_GB" : "fr_FR")
             formatter.timeStyle = .short
             speak(english ? "The time is \(formatter.string(from: Date()))." : "Il est \(formatter.string(from: Date())).")
-        } else if command.contains("ouvre google") || command.contains("open google") || command.contains("recherche sur internet") || command.contains("search the web") {
+        } else if command.contains("google") || command.contains("internet") || command.contains("web") || command.contains("browser") || command.contains("navigateur") {
             NSWorkspace.shared.open(URL(string: "https://www.google.com")!)
             speak(english ? "Opening your browser." : "J'ouvre votre navigateur.")
+        } else if command.contains("bonjour") || command.contains("salut") || command.contains("hello") || command.contains("hi jarvis") {
+            speak(english ? "Hello. How can I help?" : "Bonjour. Comment puis-je vous aider ?")
         } else {
             speak(english
-                ? "I don't have that capability yet. It can be added in a future version."
-                : "Je n'ai pas encore cette compétence. Elle pourra être ajoutée dans une prochaine version.")
+                ? "I understood: \(command). I don't have that capability yet."
+                : "J'ai compris : \(command). Je n'ai pas encore cette compétence.")
         }
         status = english ? "Command processed." : "Commande traitée."
     }
