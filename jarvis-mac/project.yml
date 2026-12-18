@@ -1,0 +1,21 @@
+name: Jarvis
+options:
+  bundleIdPrefix: com.madrassahalmadina
+  deploymentTarget:
+    macOS: "13.0"
+targets:
+  Jarvis:
+    type: application
+    platform: macOS
+    sources:
+      - path: Jarvis
+    info:
+      path: Jarvis/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.madrassahalmadina.jarvis
+        PRODUCT_NAME: JARVIS
+        SWIFT_VERSION: "5.0"
+        MACOSX_DEPLOYMENT_TARGET: "13.0"
+        CODE_SIGNING_ALLOWED: "NO"
+        ENABLE_APP_SANDBOX: "NO"
