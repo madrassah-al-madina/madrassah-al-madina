@@ -181,12 +181,15 @@ final class JarvisAssistant: ObservableObject {
         reply = text
         let language = selectedLanguage == "English" ? "en-GB" : "fr-FR"
         let availableVoices = AVSpeechSynthesisVoice.speechVoices().filter { $0.language == language }
-        // Prefer a male system voice when macOS provides one; otherwise use its best default for that language.
-        let preferredVoice = availableVoices.first { $0.gender == .male } ?? AVSpeechSynthesisVoice(language: language)
+        // Choose the highest-quality installed masculine voice for the selected language.
+        let masculineVoices = availableVoices.filter { $0.gender == .male }
+        let candidates = masculineVoices.isEmpty ? availableVoices : masculineVoices
+        let preferredVoice = candidates.max { $0.quality.rawValue < $1.quality.rawValue }
+            ?? AVSpeechSynthesisVoice(language: language)
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = preferredVoice
-        utterance.rate = 0.46
-        utterance.pitchMultiplier = 0.88
+        utterance.rate = 0.43
+        utterance.pitchMultiplier = 0.82
         utterance.volume = 1.0
         synthesizer.stopSpeaking(at: .immediate)
         synthesizer.speak(utterance)
