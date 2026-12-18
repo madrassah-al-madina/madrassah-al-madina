@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>JARVIS</string>
+    <key>CFBundleDisplayName</key><string>JARVIS</string>
+    <key>CFBundleIdentifier</key><string>com.madrassahalmadina.jarvis</string>
+    <key>CFBundleExecutable</key><string>Jarvis</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>LSMinimumSystemVersion</key><string>13.0</string>
+    <key>NSMicrophoneUsageDescription</key><string>JARVIS utilise le microphone pour écouter le mot de réveil et vos commandes vocales.</string>
+    <key>NSSpeechRecognitionUsageDescription</key><string>JARVIS utilise la reconnaissance vocale pour comprendre vos commandes.</string>
+</dict>
+</plist>
