@@ -10,28 +10,45 @@ final class JarvisAssistant: ObservableObject {
     @Published var transcript = ""
     @Published var reply = "Bonjour. Je suis JARVIS. Comment puis-je vous aider ?"
     @Published var isListening = false
+    @Published var selectedLanguage = "Français"
 
     private let synthesizer = AVSpeechSynthesizer()
-    private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "fr-FR"))
     private let audioEngine = AVAudioEngine()
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
     private var wakeWordSeen = false
 
+    private var speechLocale: Locale {
+        Locale(identifier: selectedLanguage == "English" ? "en-GB" : "fr-FR")
+    }
+
+    func selectLanguage(_ language: String) {
+        guard language != selectedLanguage else { return }
+        let wasListening = isListening
+        if wasListening { stopListening() }
+        selectedLanguage = language
+        status = language == "English" ? "English selected" : "Français sélectionné"
+        if wasListening { startListening() }
+    }
+
     func startListening() {
         guard !isListening else { return }
-        status = "Demande des autorisations…"
+        status = selectedLanguage == "English" ? "Requesting permissions…" : "Demande des autorisations…"
         SFSpeechRecognizer.requestAuthorization { [weak self] auth in
             DispatchQueue.main.async {
                 guard let self else { return }
                 guard auth == .authorized else {
-                    self.status = "Autorisez la reconnaissance vocale dans Réglages Système."
+                    self.status = self.selectedLanguage == "English"
+                        ? "Allow speech recognition in System Settings."
+                        : "Autorisez la reconnaissance vocale dans Réglages Système."
                     return
                 }
                 AVCaptureDevice.requestAccess(for: .audio) { granted in
                     DispatchQueue.main.async {
                         guard granted else {
-                            self.status = "Autorisez le microphone dans Réglages Système."
+                            self.status = self.selectedLanguage == "English"
+                                ? "Allow microphone access in System Settings."
+                                : "Autorisez le microphone dans Réglages Système."
                             return
                         }
                         self.beginRecognition()
@@ -49,12 +66,15 @@ final class JarvisAssistant: ObservableObject {
         task = nil
         request = nil
         isListening = false
-        status = "En pause"
+        status = selectedLanguage == "English" ? "Paused" : "En pause"
     }
 
     private func beginRecognition() {
+        let recognizer = SFSpeechRecognizer(locale: speechLocale)
         guard let recognizer, recognizer.isAvailable else {
-            status = "Reconnaissance vocale indisponible."
+            status = selectedLanguage == "English"
+                ? "Speech recognition is unavailable for this language."
+                : "Reconnaissance vocale indisponible pour cette langue."
             return
         }
         do {
@@ -72,7 +92,7 @@ final class JarvisAssistant: ObservableObject {
             audioEngine.prepare()
             try audioEngine.start()
             isListening = true
-            status = "J'écoute. Dites « Jarvis »."
+            status = selectedLanguage == "English" ? "Listening. Say “Jarvis”." : "J'écoute. Dites « Jarvis »."
             task = recognizer.recognitionTask(with: req) { [weak self] result, error in
                 guard let self else { return }
                 if let result {
@@ -82,12 +102,14 @@ final class JarvisAssistant: ObservableObject {
                 if error != nil {
                     Task { @MainActor in
                         self.stopListening()
-                        self.status = "Écoute interrompue. Appuyez sur Écouter pour reprendre."
+                        self.status = self.selectedLanguage == "English"
+                            ? "Listening stopped. Press Listen to try again."
+                            : "Écoute interrompue. Appuyez sur Écouter pour reprendre."
                     }
                 }
             }
         } catch {
-            status = "Impossible de démarrer le microphone : \(error.localizedDescription)"
+            status = "Microphone error: \(error.localizedDescription)"
         }
     }
 
@@ -99,8 +121,8 @@ final class JarvisAssistant: ObservableObject {
                 wakeWordSeen = true
                 let afterWake = normalized.components(separatedBy: "jarvis").last ?? ""
                 if afterWake.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    speak("Je vous écoute.")
-                    status = "Mot de réveil détecté."
+                    speak(selectedLanguage == "English" ? "I'm listening." : "Je vous écoute.")
+                    status = selectedLanguage == "English" ? "Wake word detected." : "Mot de réveil détecté."
                 } else {
                     handleCommand(afterWake)
                 }
@@ -108,10 +130,7 @@ final class JarvisAssistant: ObservableObject {
         } else if isFinal {
             handleCommand(normalized)
         }
-        if isFinal {
-            wakeWordSeen = false
-            // Recognition is restarted by the user if the current speech session ends.
-        }
+        if isFinal { wakeWordSeen = false }
     }
 
     func handleTypedCommand(_ command: String) {
@@ -121,34 +140,45 @@ final class JarvisAssistant: ObservableObject {
     private func handleCommand(_ raw: String) {
         let command = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !command.isEmpty else { return }
-        if command.contains("ouvre safari") || command == "safari" {
+        let english = selectedLanguage == "English"
+
+        if command.contains("ouvre safari") || command.contains("open safari") || command == "safari" {
             NSWorkspace.shared.launchApplication("Safari")
-            speak("J'ouvre Safari.")
-        } else if command.contains("ouvre finder") || command == "finder" {
+            speak(english ? "Opening Safari." : "J'ouvre Safari.")
+        } else if command.contains("ouvre finder") || command.contains("open finder") || command == "finder" {
             NSWorkspace.shared.launchApplication("Finder")
-            speak("J'ouvre le Finder.")
-        } else if command.contains("ouvre discord") || command == "discord" {
+            speak(english ? "Opening Finder." : "J'ouvre le Finder.")
+        } else if command.contains("ouvre discord") || command.contains("open discord") || command == "discord" {
             NSWorkspace.shared.launchApplication("Discord")
-            speak("J'ouvre Discord.")
-        } else if command.contains("quelle heure") || command.contains("donne l'heure") {
+            speak(english ? "Opening Discord." : "J'ouvre Discord.")
+        } else if command.contains("quelle heure") || command.contains("donne l'heure") || command.contains("what time") {
             let formatter = DateFormatter()
-            formatter.locale = Locale(identifier: "fr_FR")
+            formatter.locale = Locale(identifier: english ? "en_GB" : "fr_FR")
             formatter.timeStyle = .short
-            speak("Il est \(formatter.string(from: Date())).")
-        } else if command.contains("ouvre google") || command.contains("recherche sur internet") {
+            speak(english ? "The time is \(formatter.string(from: Date()))." : "Il est \(formatter.string(from: Date())).")
+        } else if command.contains("ouvre google") || command.contains("open google") || command.contains("recherche sur internet") || command.contains("search the web") {
             NSWorkspace.shared.open(URL(string: "https://www.google.com")!)
-            speak("J'ouvre votre navigateur.")
+            speak(english ? "Opening your browser." : "J'ouvre votre navigateur.")
         } else {
-            speak("Je n'ai pas encore cette compétence. Elle pourra être ajoutée dans une prochaine version.")
+            speak(english
+                ? "I don't have that capability yet. It can be added in a future version."
+                : "Je n'ai pas encore cette compétence. Elle pourra être ajoutée dans une prochaine version.")
         }
-        status = "Commande traitée."
+        status = english ? "Command processed." : "Commande traitée."
     }
 
     func speak(_ text: String) {
         reply = text
+        let language = selectedLanguage == "English" ? "en-GB" : "fr-FR"
+        let availableVoices = AVSpeechSynthesisVoice.speechVoices().filter { $0.language == language }
+        // Prefer a male system voice when macOS provides one; otherwise use its best default for that language.
+        let preferredVoice = availableVoices.first { $0.gender == .male } ?? AVSpeechSynthesisVoice(language: language)
         let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: "fr-FR")
-        utterance.rate = 0.48
+        utterance.voice = preferredVoice
+        utterance.rate = 0.46
+        utterance.pitchMultiplier = 0.88
+        utterance.volume = 1.0
+        synthesizer.stopSpeaking(at: .immediate)
         synthesizer.speak(utterance)
     }
 }
