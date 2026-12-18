@@ -1,0 +1,37 @@
+name: Build JARVIS for macOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/jarvis-mac-assistant
+    paths:
+      - "jarvis-mac/**"
+      - ".github/workflows/build-jarvis-mac.yml"
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: jarvis-mac
+        run: xcodegen generate
+      - name: Build universal app
+        working-directory: jarvis-mac
+        run: |
+          xcodebuild -project Jarvis.xcodeproj -scheme Jarvis -configuration Release \
+            -destination 'platform=macOS' -derivedDataPath build \
+            ARCHS='arm64 x86_64' ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build
+      - name: Package app
+        run: |
+          mkdir -p dist
+          ditto -c -k --sequesterRsrc --keepParent \
+            jarvis-mac/build/Build/Products/Release/JARVIS.app dist/JARVIS-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-macOS
+          path: dist/JARVIS-macOS.zip
+          retention-days: 14
